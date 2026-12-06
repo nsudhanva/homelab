@@ -27,7 +27,7 @@ The Ubuntu archive does not contain `kubectl`. Install the other tools with APT.
 
 ```bash
 sudo apt-get update && sudo apt-get install -y curl git ansible pre-commit
-curl -sSLo kubectl "https://dl.k8s.io/release/v1.37.1/bin/linux/amd64/kubectl"
+curl -sSLo kubectl "https://dl.k8s.io/release/v1.37.3/bin/linux/amd64/kubectl"
 sudo install -m 0755 kubectl /usr/local/bin/kubectl
 ```
 

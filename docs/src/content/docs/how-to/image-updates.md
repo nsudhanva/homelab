@@ -32,7 +32,7 @@ kubectl -n vault exec -it vault-0 -- vault kv put kv/argocd/repo-creds \
 
 ## Step 3: Let ArgoCD sync
 
-ArgoCD installs ArgoCD Image Updater (chart `1.3.2`) from `infrastructure/argocd-image-updater/`. External Secrets creates two Secrets in the `argocd` namespace:
+ArgoCD installs ArgoCD Image Updater (chart `1.5.0`) from `infrastructure/argocd-image-updater/`. External Secrets creates two Secrets in the `argocd` namespace:
 
 - `argocd-image-updater-registries`, from `infrastructure/external-secrets/external-secret-argocd-image-updater-registries.yaml`. It reads `kv/argocd-image-updater/ghcr` (properties `username` and `token`) and writes the key `ghcr` as `<username>:<token>`.
 - `repo-homelab`, the ArgoCD repository Secret from `kv/argocd/repo-creds`. Image Updater uses it to push write-back commits.

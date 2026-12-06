@@ -67,7 +67,7 @@ flowchart TB
     end
 
     subgraph Node["Bare-Metal Host: legion (Ubuntu 26.04 LTS)"]
-        K3s["K3s Server v1.37.1+k3s1 (Flannel CNI)"]
+        K3s["K3s Server v1.37.3+k3s1 (Flannel CNI)"]
         GPU["NVIDIA Driver + Container Toolkit (CDI)"]
         Disk["Dedicated SSD (/home/k3s-storage)"]
     end
@@ -152,13 +152,13 @@ flowchart TB
 | Layer | Components | Configuration Location |
 |-------|------------|------------------------|
 | Host & OS | Ubuntu 26.04 LTS (node `legion`) | `ansible/inventory/hosts.yaml` |
-| Kubernetes | K3s `v1.37.1+k3s1`, Flannel CNI | `ansible/group_vars/all.yaml`, `infrastructure/system-upgrade-controller/k3s-upgrade-plan.yaml` |
+| Kubernetes | K3s `v1.37.3+k3s1`, Flannel CNI | `ansible/group_vars/all.yaml`, `infrastructure/system-upgrade-controller/k3s-upgrade-plan.yaml` |
 | Storage | Native Local-Path Provisioner (`/home/k3s-storage`) | `ansible/roles/k3s_server/` |
-| Ingress & Networking | Envoy Gateway `v1.9.2`, Tailscale Operator, ExternalDNS, CoreDNS | `infrastructure/gateway/`, `infrastructure/envoy-gateway/` |
-| GitOps | ArgoCD `v3.5.6`, ApplicationSets, Image Updater | `bootstrap/`, `infrastructure/argocd-image-updater/` |
-| Secrets | HashiCorp Vault chart `0.34.1`, External Secrets Operator chart `2.14.0` | `infrastructure/vault/`, `infrastructure/external-secrets/` |
-| Hardware / GPU | NVIDIA GPU Operator `v26.7.2` (CDI enabled) | `infrastructure/gpu/` |
-| Lifecycle | System Upgrade Controller `v0.20.2` (Plan `k3s-server`) | `infrastructure/system-upgrade-controller/` |
+| Ingress & Networking | Envoy Gateway `v1.10.0`, Tailscale Operator, ExternalDNS, CoreDNS | `infrastructure/gateway/`, `infrastructure/envoy-gateway/` |
+| GitOps | ArgoCD `v3.6.4`, ApplicationSets, Image Updater | `bootstrap/`, `infrastructure/argocd-image-updater/` |
+| Secrets | HashiCorp Vault chart `0.35.0`, External Secrets Operator chart `2.15.0` | `infrastructure/vault/`, `infrastructure/external-secrets/` |
+| Hardware / GPU | NVIDIA GPU Operator `v26.7.3` (CDI enabled) | `infrastructure/gpu/` |
+| Lifecycle | System Upgrade Controller `v0.21.1` (Plan `k3s-server`) | `infrastructure/system-upgrade-controller/` |
 | Monitoring | kube-prometheus-stack, Grafana, Alertmanager | `infrastructure/prometheus/` |
 | Alerting | Telegram bot (@ManassuHomelabBot) through Alertmanager and the alert-summarizer webhook | `infrastructure/prometheus/`, `apps/alert-summarizer/` |
 | Security | Kubescape Operator | `infrastructure/kubescape/` |

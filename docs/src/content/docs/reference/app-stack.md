@@ -18,17 +18,17 @@ The web apps are `apps/offers/` and `apps/jobs/`. Each app has a Python backend 
 | Part | Package | Version |
 | --- | --- | --- |
 | UI framework | `react`, `react-dom` | 19.3.1 |
-| Routing | `@tanstack/react-router`, `@tanstack/router-plugin` (file routes, code splitting) | 1.170.46, 1.168.48 |
-| Server state | `@tanstack/react-query` | 5.106.1 |
+| Routing | `@tanstack/react-router`, `@tanstack/router-plugin` (file routes, code splitting) | 1.171.0, 1.170.1 |
+| Server state | `@tanstack/react-query` | 5.108.6 |
 | Tables (Jobs only) | `@tanstack/react-table` | 9.3.1 |
-| Components | shadcn/ui 4.23.0 (`new-york` style) on `radix-ui`, from the shared library `packages/web-ui` | 1.8.1 |
-| Styles | `tailwindcss`, `@tailwindcss/vite`, `tw-animate-css` | 4.3.4, 4.3.4, 1.4.0 |
-| Class helpers | `class-variance-authority`, `clsx`, `tailwind-merge` | 0.7.1, 2.1.1, 3.7.0 |
-| Icons | `lucide-react` | 1.69.0 |
+| Components | shadcn/ui 4.23.0 (`new-york` style) on `radix-ui`, from the shared library `packages/web-ui` | 1.8.2 |
+| Styles | `tailwindcss`, `@tailwindcss/vite`, `tw-animate-css` | 4.3.5, 4.3.5, 1.4.0 |
+| Class helpers | `class-variance-authority`, `clsx`, `tailwind-merge` | 0.7.1, 2.1.1, 3.7.3 |
+| Icons | `lucide-react` | 1.88.0 |
 | Toasts | `sonner` | 2.0.8 |
-| Build | `vite`, `@vitejs/plugin-react` | 8.3.6, 6.2.1 |
+| Build | `vite`, `@vitejs/plugin-react` | 8.4.1, 6.3.1 |
 | Type check | `typescript` (`tsc -b` after `vite build`) | 7.0.2 |
-| Package manager | Bun (`bun.lock`), `oven/bun:1.4.4` in the Dockerfile | 1.4.4 |
+| Package manager | Bun (`bun.lock`), `oven/bun:1.4.5` in the Dockerfile | 1.4.5 |
 
 ### Backend
 

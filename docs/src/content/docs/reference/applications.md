@@ -48,7 +48,7 @@ These apps share the `jellyfin-media` volume:
 | --- | --- | --- |
 | Namespace | `media` | Shared media namespace |
 | ArgoCD App | `apps/qbittorrent/app.yaml` | Application manifest |
-| Container Images | `ghcr.io/qdm12/gluetun:v3.41.3`, `lscr.io/linuxserver/qbittorrent:5.3.0` | Sidecar VPN and torrent client |
+| Container Images | `ghcr.io/qdm12/gluetun:v3.41.3`, `lscr.io/linuxserver/qbittorrent:5.3.1` | Sidecar VPN and torrent client |
 | Internal URL | `http://qbittorrent.media.svc:80` | Port 80 targets containerPort 8080 |
 | External URL | `https://qbittorrent.sudhanva.me` | Tailscale Gateway HTTPS route |
 | Storage | `qbittorrent-config` (1Gi), `jellyfin-media` (100Gi) | `local-path` volumes |
@@ -61,7 +61,7 @@ These apps share the `jellyfin-media` volume:
 | --- | --- | --- |
 | Namespace | `media` | Shared media namespace |
 | ArgoCD App | `apps/prowlarr/app.yaml` | Application manifest |
-| Container Image | `lscr.io/linuxserver/prowlarr:2.6.5.5623-ls165` | Torrent indexer manager |
+| Container Image | `lscr.io/linuxserver/prowlarr:3.1.0.5799-ls171` | Torrent indexer manager |
 | Internal URL | `http://prowlarr.media.svc:80` | Port 80 targets containerPort 9696 |
 | External URL | `https://prowlarr.sudhanva.me` | Tailscale Gateway HTTPS route |
 | Storage | `prowlarr-config` (1Gi) | `local-path` volume |
@@ -74,7 +74,7 @@ These apps share the `jellyfin-media` volume:
 | --- | --- | --- |
 | Namespace | `media` | Shared media namespace |
 | ArgoCD App | `apps/sonarr/app.yaml` | Application manifest |
-| Container Image | `lscr.io/linuxserver/sonarr:4.0.20.3014-ls1` | Television series collection manager |
+| Container Image | `lscr.io/linuxserver/sonarr:4.0.20.3014-ls8` | Television series collection manager |
 | Internal URL | `http://sonarr.media.svc:80` | Port 80 targets containerPort 8989 |
 | External URL | `https://sonarr.sudhanva.me` | Tailscale Gateway HTTPS route |
 | Storage | `sonarr-config` (1Gi), `jellyfin-media` (100Gi) | `local-path` volumes |
@@ -87,7 +87,7 @@ These apps share the `jellyfin-media` volume:
 | --- | --- | --- |
 | Namespace | `media` | Shared media namespace |
 | ArgoCD App | `apps/radarr/app.yaml` | Application manifest |
-| Container Image | `lscr.io/linuxserver/radarr:6.4.4.10685-ls323` | Movie collection manager |
+| Container Image | `lscr.io/linuxserver/radarr:7.0.3.10918-ls329` | Movie collection manager |
 | Internal URL | `http://radarr.media.svc:80` | Port 80 targets containerPort 7878 |
 | External URL | `https://radarr.sudhanva.me` | Tailscale Gateway HTTPS route |
 | Storage | `radarr-config` (1Gi), `jellyfin-media` (100Gi) | `local-path` volumes |
@@ -100,7 +100,7 @@ These apps share the `jellyfin-media` volume:
 | --- | --- | --- |
 | Namespace | `media` | Shared media namespace |
 | ArgoCD App | `apps/bazarr/app.yaml` | Application manifest |
-| Container Image | `lscr.io/linuxserver/bazarr:v1.6.2-ls369` | Subtitle downloader |
+| Container Image | `lscr.io/linuxserver/bazarr:v1.6.2-ls375` | Subtitle downloader |
 | Internal URL | `http://bazarr.media.svc:80` | Port 80 targets containerPort 6767 |
 | External URL | `https://bazarr.sudhanva.me` | Tailscale Gateway HTTPS route |
 | Storage | `bazarr-config` (1Gi), `jellyfin-media` (100Gi) | `local-path` volumes |
@@ -113,7 +113,7 @@ These apps share the `jellyfin-media` volume:
 | --- | --- | --- |
 | Namespace | `media` | Shared media namespace |
 | ArgoCD App | `apps/seerr/app.yaml` | Application manifest |
-| Container Image | `ghcr.io/seerr-team/seerr:v3.5.1` | Media request interface |
+| Container Image | `ghcr.io/seerr-team/seerr:v3.5.2` | Media request interface |
 | Internal URL | `http://seerr.media.svc:80` | Port 80 targets containerPort 5055 |
 | External URL | `https://seerr.sudhanva.me` | Tailscale Gateway HTTPS route |
 | Storage | `seerr-config` (1Gi) | `local-path` volume |
@@ -154,7 +154,7 @@ These apps share the `jellyfin-media` volume:
 | --- | --- | --- |
 | Namespace | `homer` | Dedicated namespace |
 | ArgoCD App | `apps/homer/app.yaml` | Application manifest |
-| Container Image | `b4bz/homer:v26.08.3` | Service link dashboard |
+| Container Image | `b4bz/homer:v26.11.4` | Service link dashboard |
 | External URL | `https://home.sudhanva.me` | Tailscale Gateway HTTPS route |
 | ConfigMap | `apps/homer/configmap.yaml` | Dashboard links |
 
@@ -177,7 +177,7 @@ These apps share the `jellyfin-media` volume:
 | --- | --- | --- |
 | Namespace | `home-assistant` | Dedicated namespace |
 | ArgoCD App | `apps/home-assistant/app.yaml` | Application manifest |
-| Container Image | `ghcr.io/home-assistant/home-assistant:2026.10.3` | Smart home automation controller |
+| Container Image | `ghcr.io/home-assistant/home-assistant:2026.12.0` | Smart home automation controller |
 | External URL | `https://homeassistant.sudhanva.me` | Tailscale Gateway HTTPS route |
 | Storage | `home-assistant-config` (5Gi) | `local-path` volume |
 | Vault Path | `kv/home-assistant/admin` | Manual. Administrator password |
@@ -191,7 +191,7 @@ These apps share the `jellyfin-media` volume:
 | --- | --- | --- |
 | Namespace | `actual-budget` | Dedicated namespace |
 | ArgoCD App | `apps/actual-budget/app.yaml` | Application manifest |
-| Container Image | `docker.io/actualbudget/actual-server:26.10.0-alpine` | Personal finance tracker |
+| Container Image | `docker.io/actualbudget/actual-server:26.12.0-alpine` | Personal finance tracker |
 | External URL | `https://actual.sudhanva.me` | Tailscale Gateway HTTPS route |
 | Storage | `actual-budget-data` (5Gi) | SQLite database and user files |
 | Vault Path | `kv/actual`, `kv/actual-budget/simplefin` | The `actual-classifier-secrets` ExternalSecret and the Bitwarden sync script read `kv/actual` (`password`). Only the script reads `kv/actual-budget/simplefin` (`setup_token`) |

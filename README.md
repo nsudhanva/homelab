@@ -1,11 +1,11 @@
 # Homelab
 
-A self-hosted bare-metal Kubernetes cluster on Ubuntu 26.04 LTS (node `legion`). It runs K3s `v1.37.1+k3s1`. Ansible bootstraps the node and ArgoCD. ArgoCD manages all other components through GitOps.
+A self-hosted bare-metal Kubernetes cluster on Ubuntu 26.04 LTS (node `legion`). It runs K3s `v1.37.3+k3s1`. Ansible bootstraps the node and ArgoCD. ArgoCD manages all other components through GitOps.
 
 - Ansible playbooks configure the bare-metal host after you install Ubuntu, the NVIDIA driver, and Tailscale
 - Tailscale gives private ingress, and Envoy Gateway routes the traffic. Vault and External Secrets Operator keep the credentials
 - Local SSD storage uses the K3s Local-Path Provisioner on `/home/k3s-storage`
-- The NVIDIA GPU Operator `v26.7.2` gives the NVIDIA GTX 1050 Ti to workloads through the Container Device Interface (CDI)
+- The NVIDIA GPU Operator `v26.7.3` gives the NVIDIA GTX 1050 Ti to workloads through the Container Device Interface (CDI)
 - The Rancher System Upgrade Controller upgrades K3s from a `Plan` in Git, without cordoning or draining the node
 - ArgoCD applies all infrastructure and user applications from this repository through GitOps
 
@@ -27,10 +27,10 @@ A self-hosted bare-metal Kubernetes cluster on Ubuntu 26.04 LTS (node `legion`).
 
 ## Features
 
-- Single-node bare-metal K3s Kubernetes `v1.37.1+k3s1` on node `legion` with Flannel CNI
+- Single-node bare-metal K3s Kubernetes `v1.37.3+k3s1` on node `legion` with Flannel CNI
 - Ansible playbooks for host preparation, runtime configuration, and cluster bootstrap
-- NVIDIA GPU Operator `v26.7.2` with Container Device Interface (CDI) for GTX 1050 Ti transcoding
-- Rancher System Upgrade Controller `v0.20.2` for declarative K3s upgrades
+- NVIDIA GPU Operator `v26.7.3` with Container Device Interface (CDI) for GTX 1050 Ti transcoding
+- Rancher System Upgrade Controller `v0.21.1` for declarative K3s upgrades
 - ArgoCD ApplicationSets that manage the infrastructure and apps through GitOps
 - Tailscale Gateway API ingress with split-horizon DNS
 - Vault and External Secrets Operator for central secret management
@@ -65,7 +65,7 @@ flowchart LR
     OS["Ubuntu 26.04 LTS (Kernel 7.0)"]
     GPU["NVIDIA Driver 580 + CDI"]
     Storage["SSD Storage (/home/k3s-storage)"]
-    K3s["K3s Server (v1.37.1+k3s1)"]
+    K3s["K3s Server (v1.37.3+k3s1)"]
   end
 
   subgraph Cluster["Kubernetes Cluster"]

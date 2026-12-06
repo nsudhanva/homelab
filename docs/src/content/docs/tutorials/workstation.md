@@ -17,7 +17,7 @@ The workstation container gives you an Ubuntu 26.04 shell with Docker, Ansible, 
 ./scripts/dev-container.sh up
 ```
 
-The script starts a container named `homelab-dev` from `docker.io/library/ubuntu:26.04` with 4 CPUs and 8G of memory. To change these values, set `DEV_CPUS` and `DEV_MEMORY`. The script then installs `docker.io`, `ansible`, and `kubectl` `v1.37.1`, and starts `dockerd` in the container.
+The script starts a container named `homelab-dev` from `docker.io/library/ubuntu:26.04` with 4 CPUs and 8G of memory. To change these values, set `DEV_CPUS` and `DEV_MEMORY`. The script then installs `docker.io`, `ansible`, and `kubectl` `v1.37.3`, and starts `dockerd` in the container.
 
 ## Step 2: Open a shell
 

@@ -32,7 +32,7 @@ The Ansible playbook installs and configures the host dependencies:
 
 ## Step 1: Deploy the GPU Operator with GitOps
 
-The file `infrastructure/gpu/gpu-operator.yaml` declares the NVIDIA GPU Operator (Helm chart `v26.7.2`) as an ArgoCD Application. The operator runs in the `gpu-operator` namespace. Its values use the driver and the toolkit on the host:
+The file `infrastructure/gpu/gpu-operator.yaml` declares the NVIDIA GPU Operator (Helm chart `v26.7.3`) as an ArgoCD Application. The operator runs in the `gpu-operator` namespace. Its values use the driver and the toolkit on the host:
 
 - `driver.enabled: false`: The operator uses the 580 series kernel module on the host.
 - `toolkit.enabled: false`: The operator uses the NVIDIA Container Toolkit that the `nvidia` Ansible role installs.

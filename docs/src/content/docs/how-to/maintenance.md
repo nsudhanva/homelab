@@ -74,7 +74,7 @@ kubectl get pods -A
 
 ## Automated K3s Upgrades with System Upgrade Controller
 
-Rancher System Upgrade Controller `v0.20.2` in `infrastructure/system-upgrade-controller/` upgrades K3s from Git. The `kustomization.yaml` file pulls the upstream release manifests and adds `k3s-upgrade-plan.yaml`.
+Rancher System Upgrade Controller `v0.21.1` in `infrastructure/system-upgrade-controller/` upgrades K3s from Git. The `kustomization.yaml` file pulls the upstream release manifests and adds `k3s-upgrade-plan.yaml`.
 
 ### Step 1: Update the upgrade plan
 
@@ -88,7 +88,7 @@ metadata:
   namespace: system-upgrade
 spec:
   concurrency: 1
-  version: v1.37.1+k3s1
+  version: v1.37.3+k3s1
   nodeSelector:
     matchExpressions:
       - key: node-role.kubernetes.io/control-plane

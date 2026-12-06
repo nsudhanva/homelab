@@ -46,7 +46,7 @@ all:
 Examine `ansible/group_vars/all.yaml`. Make sure that the values agree with your network and storage layout:
 
 ```yaml
-k3s_version: "v1.37.1+k3s1"
+k3s_version: "v1.37.3+k3s1"
 local_storage_path: "/home/k3s-storage"
 power_profile: "balanced"
 kubeconfig_local_dest: "{{ playbook_dir }}/../k3s.kubeconfig"

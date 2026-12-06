@@ -22,7 +22,7 @@ Actual Budget runs as one replica. It keeps its SQLite data on the local NVMe st
 | ArgoCD application | `app.yaml` | The `apps` ApplicationSet finds this file |
 | Namespace | `namespace.yaml` | `actual-budget`, with the Pod Security Admission labels `audit` and `warn` at `baseline` |
 | Local storage | `pvc.yaml` | The 5Gi `local-path` PersistentVolumeClaim `actual-budget-data`, mounted at `/data` |
-| Server | `deployment.yaml` | `docker.io/actualbudget/actual-server:26.10.0-alpine`, run as a non-root user |
+| Server | `deployment.yaml` | `docker.io/actualbudget/actual-server:26.12.0-alpine`, run as a non-root user |
 | Cluster network | `service.yaml` | A ClusterIP Service on port 5006 |
 | Gateway route | `httproute.yaml` | A route on `tailscale-gateway` for `actual.sudhanva.me` |
 

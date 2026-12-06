@@ -94,7 +94,7 @@ The workflow does not upload plan files. It applies a plan only when a manual ru
 
 | Tool | Version |
 | --- | --- |
-| Terraform (CI) | `1.17.1` |
+| Terraform (CI) | `1.17.3` |
 | Terraform (required) | `>= 1.16.0, < 2.0.0` |
-| `tailscale/tailscale` provider | `~> 0.29.3`, locked in `.terraform.lock.hcl` |
+| `tailscale/tailscale` provider | `~> 0.30.0`, locked in `.terraform.lock.hcl` |
 | `hashicorp/setup-terraform` | `v4` |

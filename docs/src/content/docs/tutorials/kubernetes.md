@@ -30,7 +30,7 @@ The playbook runs these roles in this order:
 - `common` (OS and kernel settings): Installs the base packages, loads `overlay` and `br_netfilter`, and sets the bridge, IP forwarding, and inotify sysctls. It creates `/home/k3s-storage` with mode `0700`. It sets the CPU power profile to `power_profile` (`balanced`) with `power-profiles-daemon`, so that idle cores run at a lower clock speed.
 - `tailscale` (Tailscale): Fails if Tailscale is not installed. It turns off Tailscale DNS on the node (`tailscale set --accept-dns=false`) and waits until `tailscale0` has the node IP.
 - `nvidia` (NVIDIA GPU): Fails if `nvidia-smi` does not run. It adds the NVIDIA repository, installs `nvidia-container-toolkit` and `runc`, and generates the CDI specification at `/etc/cdi/nvidia.yaml`.
-- `k3s_server` (K3s server): Writes `/etc/rancher/k3s/config.yaml` and a systemd drop-in that starts K3s after `tailscaled`. If `/usr/local/bin/k3s` does not exist, it installs K3s `v1.37.1+k3s1`. If K3s is installed, the role does not upgrade it, because the System Upgrade Controller does upgrades. The config disables Traefik, ServiceLB, and the bundled metrics-server, keeps Flannel as the CNI, and sets the local-path storage root.
+- `k3s_server` (K3s server): Writes `/etc/rancher/k3s/config.yaml` and a systemd drop-in that starts K3s after `tailscaled`. If `/usr/local/bin/k3s` does not exist, it installs K3s `v1.37.3+k3s1`. If K3s is installed, the role does not upgrade it, because the System Upgrade Controller does upgrades. The config disables Traefik, ServiceLB, and the bundled metrics-server, keeps Flannel as the CNI, and sets the local-path storage root.
 - Kubeconfig retrieval (in `k3s_server`): Copies the cluster kubeconfig to your workstation as `k3s.kubeconfig`. It sets the server address to the Tailscale IP of the node.
 - `argocd` (ArgoCD bootstrap): From your workstation, applies `bootstrap/argocd` with server-side apply. It waits for `argocd-server`, and then applies the root application `bootstrap/root.yaml`.
 
@@ -47,7 +47,7 @@ The output is similar to this:
 
 ```text
 NAME     STATUS   ROLES           AGE   VERSION
-legion   Ready    control-plane   10m   v1.37.1+k3s1
+legion   Ready    control-plane   10m   v1.37.3+k3s1
 ```
 
 ## Step 3: Examine the GPU allocatable resource

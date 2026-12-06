@@ -60,7 +60,7 @@ Provisioning starts automatically when a push to `master` changes `ansible/**` o
 
 ## K3s Upgrades with the System Upgrade Controller
 
-The cluster runs the Rancher System Upgrade Controller `v0.20.2`. `infrastructure/system-upgrade-controller/kustomization.yaml` does these tasks:
+The cluster runs the Rancher System Upgrade Controller `v0.21.1`. `infrastructure/system-upgrade-controller/kustomization.yaml` does these tasks:
 
 - It pulls the upstream release manifests `crd.yaml` and `system-upgrade-controller.yaml`.
 - It adds `k3s-upgrade-plan.yaml`.
@@ -79,7 +79,7 @@ metadata:
   namespace: system-upgrade
 spec:
   concurrency: 1
-  version: v1.37.1+k3s1
+  version: v1.37.3+k3s1
   nodeSelector:
     matchExpressions:
       - key: node-role.kubernetes.io/control-plane
