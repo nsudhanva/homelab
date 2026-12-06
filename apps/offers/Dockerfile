@@ -1,4 +1,4 @@
-FROM oven/bun:1.4.4 AS web
+FROM oven/bun:1.4.5 AS web
 
 WORKDIR /web
 COPY apps/offers/web/package.json apps/offers/web/bun.lock ./
