@@ -156,7 +156,9 @@ class RuleTest(unittest.TestCase):
         self.assertTrue(self.errors(rules.containers_drop_privileges))
 
     def test_lettered_step(self) -> None:
-        self.write("docs/src/content/docs/how-to/x.md", "### Step 4a: more\nSee `Step 4b`.\n")
+        self.write(
+            "docs/src/content/docs/how-to/x.md", "### Step 4a: more\nSee `Step 4b`.\n"
+        )
         self.assertEqual(len(self.errors(rules.docs_follow_structure)), 1)
 
     def test_cronjob_without_suspend(self) -> None:
