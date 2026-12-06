@@ -8,7 +8,7 @@ spec:
   source:
     chart: gateway-helm
     repoURL: oci://docker.io/envoyproxy/gateway-helm
-    targetRevision: v1.9.2
+    targetRevision: v1.10.0
     helm:
       values: |
         crds:
@@ -27,7 +27,7 @@ spec:
           envoyGateway:
             image:
               repository: docker.io/envoyproxy/gateway
-              tag: v1.9.2
+              tag: v1.10.0
             resources:
               requests:
                 cpu: 100m

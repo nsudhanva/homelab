@@ -77,7 +77,7 @@ spec:
             - name: tun
               mountPath: /dev/net/tun
         - name: qbittorrent
-          image: lscr.io/linuxserver/qbittorrent:5.3.0
+          image: lscr.io/linuxserver/qbittorrent:5.3.1
           env:
             - name: PUID
               value: "1000"

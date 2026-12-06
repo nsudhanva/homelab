@@ -23,7 +23,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: radarr
-          image: lscr.io/linuxserver/radarr:6.4.4.10685-ls323
+          image: lscr.io/linuxserver/radarr:7.0.3.10918-ls329
           env:
             - name: PUID
               value: "1000"
