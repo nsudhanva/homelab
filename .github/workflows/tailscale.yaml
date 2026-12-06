@@ -62,7 +62,7 @@ jobs:
         if: steps.creds.outputs.ready == 'true'
         uses: hashicorp/setup-terraform@v4
         with:
-          terraform_version: 1.17.1
+          terraform_version: 1.17.3
           terraform_wrapper: false
       - name: Check formatting
         if: steps.creds.outputs.ready == 'true'
