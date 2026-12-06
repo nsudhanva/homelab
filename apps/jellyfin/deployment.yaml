@@ -31,6 +31,8 @@ spec:
               memory: 2048Mi
               cpu: 1000m
           env:
+            - name: GLIBC_TUNABLES
+              value: glibc.pthread.rseq=0
             - name: NVIDIA_VISIBLE_DEVICES
               value: all
             - name: NVIDIA_DRIVER_CAPABILITIES
