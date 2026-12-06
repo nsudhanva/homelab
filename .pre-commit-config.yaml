@@ -42,6 +42,19 @@ repos:
         entry: bash scripts/run-kubeconform.sh
         language: system
         pass_filenames: false
+      - id: repo-rules
+        name: repository rules (scripts/check-repo-rules.py)
+        entry: python scripts/check-repo-rules.py
+        language: python
+        additional_dependencies: [pyyaml==6.0.4]
+        pass_filenames: false
+      - id: repo-rules-tests
+        name: repository rule tests
+        entry: python -m unittest scripts/test_check_repo_rules.py
+        language: python
+        additional_dependencies: [pyyaml==6.0.4]
+        pass_filenames: false
+        files: ^scripts/(check-repo-rules|test_check_repo_rules)\.py$
       - id: app-stack
         name: app stack is the same in all custom apps
         entry: python3 scripts/check-app-stack.py
