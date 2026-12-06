@@ -24,6 +24,12 @@ spec:
           env:
             - name: GLIBC_TUNABLES
               value: glibc.pthread.rseq=0
+            - name: DOTNET_DbgEnableMiniDump
+              value: "1"
+            - name: DOTNET_EnableCrashReportOnly
+              value: "1"
+            - name: DOTNET_DbgMiniDumpName
+              value: /etc/dns/crash/technitium.%p
             - name: DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_HTTP3SUPPORT
               value: "false"
           ports:
