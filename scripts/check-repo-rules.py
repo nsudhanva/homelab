@@ -25,6 +25,28 @@ DOMAIN = "sudhanva.me"
 FORBIDDEN_TF_RESOURCES = ("tailscale_oauth_client", "tailscale_tailnet_key")
 FORBIDDEN_TRACKED = (".tfstate", ".tfplan", ".tfvars")
 NUMBERED_ITEM = re.compile(r"^\s*\d+[.)]\s")
+LETTERED_STEP = re.compile(r"\bStep \d+[a-z]\b")
+UNHARDENED = {
+    ("apps/bazarr/deployment.yaml", "bazarr"),
+    ("apps/docs/deployment.yaml", "docs"),
+    ("apps/filebrowser/deployment.yaml", "filebrowser"),
+    ("apps/headlamp/deployment.yaml", "headlamp"),
+    ("apps/home-assistant/deployment.yaml", "home-assistant"),
+    ("apps/homer/deployment.yaml", "homer"),
+    ("apps/jellyfin/deployment.yaml", "jellyfin"),
+    ("apps/llama/deployment.yaml", "download-model"),
+    ("apps/llama/deployment.yaml", "llama-server"),
+    ("apps/prowlarr/deployment.yaml", "prowlarr"),
+    ("apps/qbittorrent/deployment.yaml", "gluetun"),
+    ("apps/qbittorrent/deployment.yaml", "qbittorrent"),
+    ("apps/radarr/deployment.yaml", "radarr"),
+    ("apps/seerr/deployment.yaml", "seerr"),
+    ("apps/sonarr/deployment.yaml", "sonarr"),
+    ("apps/technitium/deployment.yaml", "technitium"),
+    ("apps/technitium/job-sync.yaml", "sync"),
+    ("infrastructure/tailscale-dns/cronjob-updater.yaml", "updater"),
+    ("infrastructure/tailscale-dns/deployment.yaml", "coredns"),
+}
 FENCE = re.compile(r"^\s*(```|~~~)")
 
 Rule = Callable[[Path, list[str]], list[str]]
@@ -138,6 +160,29 @@ def workloads_set_resources(root: Path, files: list[str]) -> list[str]:
     return errors
 
 
+def containers_drop_privileges(root: Path, files: list[str]) -> list[str]:
+    errors = []
+    for path, doc in manifests(root, files):
+        if doc["kind"] not in WORKLOADS:
+            continue
+        spec = pod_spec(doc)
+        for container in spec.get("initContainers", []) + spec.get("containers", []):
+            if (rel(root, path), container.get("name")) in UNHARDENED:
+                continue
+            context = container.get("securityContext", {})
+            dropped = context.get("capabilities", {}).get("drop", [])
+            if (
+                context.get("allowPrivilegeEscalation") is not False
+                or "ALL" not in dropped
+            ):
+                errors.append(
+                    f"{rel(root, path)}: container {container.get('name')} must set "
+                    "securityContext.allowPrivilegeEscalation: false and "
+                    "capabilities.drop: [ALL]"
+                )
+    return errors
+
+
 def cronjobs_declare_suspend(root: Path, files: list[str]) -> list[str]:
     return [
         f"{rel(root, path)}: CronJob must set spec.suspend explicitly (false to run), "
@@ -238,6 +283,11 @@ def docs_follow_structure(root: Path, files: list[str]) -> list[str]:
                 errors.append(
                     f"{name}:{number}: numbered list. Use 'Step 1:', 'Step 2:' or headings"
                 )
+            elif not fenced and LETTERED_STEP.search(re.sub(r"`[^`]*`", "", line)):
+                errors.append(
+                    f"{name}:{number}: lettered step. Renumber the steps, "
+                    "or use a heading without a step number"
+                )
     return errors
 
 
@@ -283,6 +333,7 @@ RULES: list[Rule] = [
     no_yaml_comments,
     secrets_come_from_vault,
     workloads_set_resources,
+    containers_drop_privileges,
     cronjobs_declare_suspend,
     images_are_pinned,
     httproutes_are_reachable,

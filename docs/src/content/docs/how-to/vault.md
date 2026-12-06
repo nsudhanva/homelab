@@ -89,7 +89,7 @@ kubectl -n vault exec -it vault-0 -- vault kv put kv/cert-manager/cloudflare api
 kubectl -n vault exec -it vault-0 -- vault kv put kv/tailscale/operator-oauth client_id="REPLACE_ME" client_secret="REPLACE_ME"
 ```
 
-### Step 4a: Filebrowser credentials
+### Filebrowser credentials
 
 Generate a bcrypt hash of the password:
 
@@ -106,7 +106,7 @@ kubectl -n vault exec -it vault-0 -- vault kv put kv/filebrowser/auth \
   password_hash="REPLACE_ME"
 ```
 
-### Step 4b: ArgoCD Image Updater credentials
+### ArgoCD Image Updater credentials
 
 Store the registry and Git credentials for ArgoCD Image Updater:
 

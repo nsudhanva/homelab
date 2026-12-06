@@ -26,6 +26,9 @@ COREFILE = textwrap.dedent(
 )
 HOMER = 'apiVersion: v1\nkind: ConfigMap\ndata:\n  config.yml: |\n    url: "https://good.sudhanva.me"\n'
 RESOURCES = """
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
           resources:
             requests: {cpu: 10m, memory: 16Mi}
             limits: {cpu: 100m, memory: 64Mi}"""
@@ -144,6 +147,17 @@ class RuleTest(unittest.TestCase):
     def test_missing_limits(self) -> None:
         self.write("apps/web/deployment.yaml", deployment(resources=""))
         self.assertEqual(len(self.errors(rules.workloads_set_resources)), 4)
+
+    def test_unhardened_container(self) -> None:
+        self.write(
+            "apps/web/deployment.yaml",
+            deployment(resources="\n          resources: {}"),
+        )
+        self.assertTrue(self.errors(rules.containers_drop_privileges))
+
+    def test_lettered_step(self) -> None:
+        self.write("docs/src/content/docs/how-to/x.md", "### Step 4a: more\nSee `Step 4b`.\n")
+        self.assertEqual(len(self.errors(rules.docs_follow_structure)), 1)
 
     def test_cronjob_without_suspend(self) -> None:
         self.write(
