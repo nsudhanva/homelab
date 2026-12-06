@@ -23,7 +23,7 @@ This guide tells how GitHub Actions runs CI and how ArgoCD runs CD.
 
 | Job | What it does | When it runs |
 | --- | --- | --- |
-| `pre-commit` | Runs `pre-commit run --all-files`. The hooks include YAML checks, gitleaks, yamllint, markdownlint, ruff, and kubeconform | Every run |
+| `pre-commit` | Runs `pre-commit run --all-files`. The hooks include YAML checks, gitleaks, yamllint, markdownlint, ruff, kubeconform, the repository rules, and the app stack check | Every run |
 | `gitleaks` | Scans the full Git history with `gitleaks git --redact` | Every run |
 | `docs-build` | Builds the Astro Starlight site with Bun | When `docs/**` or `ci.yaml` changes |
 | `offers-web` | Type-checks and builds the Offers frontend in `apps/offers/web/` with Bun | When `apps/offers/web/**` or `ci.yaml` changes |
@@ -34,6 +34,24 @@ This guide tells how GitHub Actions runs CI and how ArgoCD runs CD.
 | `image-push (<path>)` | Builds the image of each selected project that has a `Dockerfile`, with the repo root as the build context, and pushes `ghcr.io/nsudhanva/homelab-<name>` with the tags `latest` and the short SHA | Pushes to `master`, after the tests pass |
 
 kubeconform runs only in the `pre-commit` job. The local hook calls `scripts/run-kubeconform.sh`. The script downloads kubeconform `v0.8.0` and checks its checksum. It validates each YAML file under `apps/`, `infrastructure/`, and `bootstrap/` against Kubernetes `1.37.0`. It skips `app.yaml`, `apps/accounts.yaml`, `apps/offers/catalog.yaml`, and the `.argocd-source-*.yaml` files.
+
+The `repo-rules` hook runs `scripts/check-repo-rules.py`. Each error tells you what to change. The script checks these rules:
+
+| Rule | Check |
+| --- | --- |
+| One resource per file | A YAML file under `apps/`, `infrastructure/`, or `bootstrap/` has one document |
+| No YAML comments | YAML files under `apps/`, `infrastructure/`, `bootstrap/`, `ansible/`, and `.github/` have no comments. A `#` in a scalar, for example a shell script in a block scalar, is not a comment |
+| Secrets from Vault | No `Secret` manifest, except the `kubernetes.io/service-account-token` type. Each `ExternalSecret` uses the `vault` `ClusterSecretStore` |
+| Resources | Each container and init container of a Deployment, StatefulSet, DaemonSet, Job, and CronJob sets CPU and memory requests and limits |
+| Hardened containers | Each container sets `allowPrivilegeEscalation: false` and drops `ALL` capabilities. The containers in the `UNHARDENED` list of the script are exempt until they are changed |
+| CronJob drift | Each CronJob sets `spec.suspend` |
+| Pinned images | Each image has a tag that is not `latest`. Images under `ghcr.io/nsudhanva/` are exempt, because Image Updater pins them by digest |
+| Reachable routes | Each HTTPRoute uses the `tailscale-gateway` in the `tailscale` namespace. Each `sudhanva.me` hostname is in the `match` list of `infrastructure/tailscale-dns/configmap.yaml`, and one hostname of each route is in `apps/homer/configmap.yaml`. There is no `Ingress` |
+| Docs format | Docs pages are in `tutorials/`, `how-to/`, `reference/`, or `explanation/`. Markdown has no numbered lists outside code blocks and no lettered steps such as `Step 4a` |
+| Terraform secrets | No Terraform state, plan, or `.tfvars` file is tracked. No `tailscale_oauth_client` or `tailscale_tailnet_key` resource |
+| Python stack | Each project in `apps/` and `packages/` has `ruff` and `ty` in the `dev` dependency group and a `uv.lock` |
+
+`scripts/test_check_repo_rules.py` tests each rule. The `repo-rules-tests` hook runs it when one of the two scripts changes.
 
 `<path>` is the project directory, for example `apps/gmail-classifier`. `<name>` is the last part of the path. If no project changed, GitHub shows the skipped jobs as `python-test` and `image-push`.
 
