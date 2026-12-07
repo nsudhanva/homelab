@@ -41,6 +41,7 @@
     - {key: "net.ipv4.ip_forward", value: "1"}
     - {key: "fs.inotify.max_user_instances", value: "8192"}
     - {key: "fs.inotify.max_user_watches", value: "524288"}
+    - {key: "kernel.apparmor_restrict_unprivileged_unconfined", value: "0"}
 
 - name: Ensure k3s local storage directory exists
   ansible.builtin.file:
