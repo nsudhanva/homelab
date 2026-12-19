@@ -61,7 +61,7 @@ These apps share the `jellyfin-media` volume:
 | --- | --- | --- |
 | Namespace | `media` | Shared media namespace |
 | ArgoCD App | `apps/prowlarr/app.yaml` | Application manifest |
-| Container Image | `lscr.io/linuxserver/prowlarr:3.1.0.5799-ls171` | Torrent indexer manager |
+| Container Image | `lscr.io/linuxserver/prowlarr:3.1.0.5799-ls173` | Torrent indexer manager |
 | Internal URL | `http://prowlarr.media.svc:80` | Port 80 targets containerPort 9696 |
 | External URL | `https://prowlarr.sudhanva.me` | Tailscale Gateway HTTPS route |
 | Storage | `prowlarr-config` (1Gi) | `local-path` volume |
@@ -74,7 +74,7 @@ These apps share the `jellyfin-media` volume:
 | --- | --- | --- |
 | Namespace | `media` | Shared media namespace |
 | ArgoCD App | `apps/sonarr/app.yaml` | Application manifest |
-| Container Image | `lscr.io/linuxserver/sonarr:4.0.20.3014-ls8` | Television series collection manager |
+| Container Image | `lscr.io/linuxserver/sonarr:4.0.20.3014-ls10` | Television series collection manager |
 | Internal URL | `http://sonarr.media.svc:80` | Port 80 targets containerPort 8989 |
 | External URL | `https://sonarr.sudhanva.me` | Tailscale Gateway HTTPS route |
 | Storage | `sonarr-config` (1Gi), `jellyfin-media` (100Gi) | `local-path` volumes |
@@ -87,7 +87,7 @@ These apps share the `jellyfin-media` volume:
 | --- | --- | --- |
 | Namespace | `media` | Shared media namespace |
 | ArgoCD App | `apps/radarr/app.yaml` | Application manifest |
-| Container Image | `lscr.io/linuxserver/radarr:7.0.3.10918-ls329` | Movie collection manager |
+| Container Image | `lscr.io/linuxserver/radarr:7.0.3.10918-ls331` | Movie collection manager |
 | Internal URL | `http://radarr.media.svc:80` | Port 80 targets containerPort 7878 |
 | External URL | `https://radarr.sudhanva.me` | Tailscale Gateway HTTPS route |
 | Storage | `radarr-config` (1Gi), `jellyfin-media` (100Gi) | `local-path` volumes |
@@ -100,7 +100,7 @@ These apps share the `jellyfin-media` volume:
 | --- | --- | --- |
 | Namespace | `media` | Shared media namespace |
 | ArgoCD App | `apps/bazarr/app.yaml` | Application manifest |
-| Container Image | `lscr.io/linuxserver/bazarr:v1.6.2-ls375` | Subtitle downloader |
+| Container Image | `lscr.io/linuxserver/bazarr:v1.6.3-ls377` | Subtitle downloader |
 | Internal URL | `http://bazarr.media.svc:80` | Port 80 targets containerPort 6767 |
 | External URL | `https://bazarr.sudhanva.me` | Tailscale Gateway HTTPS route |
 | Storage | `bazarr-config` (1Gi), `jellyfin-media` (100Gi) | `local-path` volumes |
@@ -154,7 +154,7 @@ These apps share the `jellyfin-media` volume:
 | --- | --- | --- |
 | Namespace | `homer` | Dedicated namespace |
 | ArgoCD App | `apps/homer/app.yaml` | Application manifest |
-| Container Image | `b4bz/homer:v26.11.4` | Service link dashboard |
+| Container Image | `b4bz/homer:v26.12.2` | Service link dashboard |
 | External URL | `https://home.sudhanva.me` | Tailscale Gateway HTTPS route |
 | ConfigMap | `apps/homer/configmap.yaml` | Dashboard links |
 
@@ -177,7 +177,7 @@ These apps share the `jellyfin-media` volume:
 | --- | --- | --- |
 | Namespace | `home-assistant` | Dedicated namespace |
 | ArgoCD App | `apps/home-assistant/app.yaml` | Application manifest |
-| Container Image | `ghcr.io/home-assistant/home-assistant:2026.12.0` | Smart home automation controller |
+| Container Image | `ghcr.io/home-assistant/home-assistant:2026.12.3` | Smart home automation controller |
 | External URL | `https://homeassistant.sudhanva.me` | Tailscale Gateway HTTPS route |
 | Storage | `home-assistant-config` (5Gi) | `local-path` volume |
 | Vault Path | `kv/home-assistant/admin` | Manual. Administrator password |
@@ -218,7 +218,7 @@ These apps share the `jellyfin-media` volume:
 | --- | --- | --- |
 | Namespace | `llama` | Dedicated namespace |
 | ArgoCD App | `apps/llama/app.yaml` | Application manifest |
-| Container Images | `ghcr.io/ggml-org/llama.cpp:server-cuda`, `curlimages/curl:8.23.0` | Local LLM inference, and the `download-model` init container |
+| Container Images | `ghcr.io/ggml-org/llama.cpp:server-cuda`, `curlimages/curl:8.24.0` | Local LLM inference, and the `download-model` init container |
 | Internal URL | `http://llama-server.llama.svc.cluster.local:8080/v1` | `LOCAL_LLM_BASE_URL`, the last fallback of the `homelab-ai` chain |
 | External URL | `https://ai.sudhanva.me` | Tailscale Gateway HTTPS route |
 | Hardware Resource | `nvidia.com/gpu: 1` | NVIDIA GPU passthrough |

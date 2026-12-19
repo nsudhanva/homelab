@@ -68,18 +68,18 @@ K3s provides the Local-Path Provisioner itself (StorageClass `local-path`). It i
 
 | Component | Path | Purpose | Notes |
 | --- | --- | --- | --- |
-| ArgoCD | `bootstrap/argocd/` | GitOps controller install (`v3.6.4`) | The `argocd` Ansible role applies it. No ApplicationSet manages it |
+| ArgoCD | `bootstrap/argocd/` | GitOps controller install (`v3.6.7`) | The `argocd` Ansible role applies it. No ApplicationSet manages it |
 | ArgoCD Image Updater | `infrastructure/argocd-image-updater/` | Image updates for ArgoCD Applications | Uses the ImageUpdater CRD and the `argocd-image-updater-registries` Secret from Vault |
 | Gateway API CRDs | `infrastructure/gateway-api-crds/gateway-api-crds.yaml` | Installs Gateway API CRDs and the safe-upgrades ValidatingAdmissionPolicy | ArgoCD pulls upstream `config/crd` at `v1.6.3` |
-| Envoy Gateway CRDs | `infrastructure/envoy-gateway-crds/` | Installs Envoy Gateway CRDs | Kustomize pulls the upstream `v1.10.0` CRD bundle |
-| Envoy Gateway | `infrastructure/envoy-gateway/envoy-gateway.yaml` | Ingress controller for Gateway API | Helm chart `v1.10.0` with image `v1.10.0`. Bundled CRDs are off (`crds.enabled: false`) |
+| Envoy Gateway CRDs | `infrastructure/envoy-gateway-crds/` | Installs Envoy Gateway CRDs | Kustomize pulls the upstream `v1.10.1` CRD bundle |
+| Envoy Gateway | `infrastructure/envoy-gateway/envoy-gateway.yaml` | Ingress controller for Gateway API | Helm chart `v1.10.1` with image `v1.10.1`. Bundled CRDs are off (`crds.enabled: false`) |
 | Tailscale Operator | `infrastructure/tailscale/tailscale-operator.yaml` | Tailnet integration and LoadBalancer proxy pods | Needs the `operator-oauth` Secret, which an ExternalSecret creates from Vault |
 | cert-manager | `infrastructure/cert-manager/cert-manager.yaml` | TLS certificate management | Uses the DNS-01 challenge |
 | ClusterIssuer | `infrastructure/cert-manager-issuer/cluster-issuer.yaml` | ACME issuer for wildcard certificates | Cloudflare API token solver |
 | ExternalDNS | `infrastructure/external-dns/external-dns.yaml` | Creates DNS records for HTTPRoutes | Watches `external-dns.alpha.kubernetes.io/expose=true` |
 | CoreDNS override | `infrastructure/coredns/configmap.yaml` | Rewrites `*.sudhanva.me` to `gateway-internal` | Split-horizon DNS for clients in the cluster |
 | Tailscale DNS | `infrastructure/tailscale-dns/` | Split-horizon DNS for tailnet clients. HTTPRoute hosts resolve to the Gateway. Other names go to public DNS | CoreDNS exposed through a Tailscale LoadBalancer |
-| External Secrets CRDs | `infrastructure/external-secrets-crds/` | Installs External Secrets CRDs | Kustomize pulls the upstream `v2.15.0` CRD bundle |
+| External Secrets CRDs | `infrastructure/external-secrets-crds/` | Installs External Secrets CRDs | Kustomize pulls the upstream `v3.0.0` CRD bundle |
 | External Secrets Operator | `infrastructure/external-secrets/external-secrets.yaml` | Syncs secrets from Vault | ClusterSecretStore and ExternalSecret manifests |
 | Gateway | `infrastructure/gateway/` | GatewayClass, Gateway, EnvoyProxy, cert, internal-service | Uses the GatewayClass `tailscale` |
 | Vault | `infrastructure/vault/vault.yaml` | Central secrets storage | PVC on `local-path` |
