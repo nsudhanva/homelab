@@ -135,7 +135,9 @@ export type TrackerCard = {
   card_id: string;
   name: string;
   issuer: string;
+  /** The annual fee plus the extra yearly fees, for example an authorized user card. */
   annual_fee: number;
+  fees: { name: string; amount: number }[];
   account: Account;
   year_captured: number;
   fee: {

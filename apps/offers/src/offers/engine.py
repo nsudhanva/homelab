@@ -151,9 +151,9 @@ def collect(
                 continue
             if kind is EvidenceKind.CREDIT and not on_card:
                 continue
-            window = window_for(
-                offer.period, txn.date, anniversary.get(account.id), offer.valid_from
-            )
+            # A credit in the grace after the end date belongs to the last period of the offer.
+            day = min(txn.date, offer.valid_to) if offer.valid_to else txn.date
+            window = window_for(offer.period, day, anniversary.get(account.id), offer.valid_from)
             pairs.append(
                 (offer, rule, Candidate(offer.id, account.id, window.start, txn, kind, fingerprint))
             )

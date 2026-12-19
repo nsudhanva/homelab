@@ -21,6 +21,35 @@ logger = logging.getLogger(__name__)
 class Snapshot:
     accounts: list[Account]
     transactions: list[Txn]
+    bank_sync_failures: tuple[str, ...] = ()
+
+
+def bank_sync(actual: Actual) -> tuple[str, ...]:
+    """Run the bank sync one account at a time, and save each account that succeeds.
+
+    A failing account rolls back only its own import. A sync of all accounts at once fails as a
+    whole when one account fails, so Actual would save no account at all. Returns the names of
+    the accounts that failed.
+    """
+    failures: list[str] = []
+    imported = 0
+    linked = [a for a in q.get_accounts(actual.session) if a.account_sync_source and a.account_id]
+    for account in linked:
+        name = account.name or account.id
+        try:
+            imported += len(actual.run_bank_sync(account=account))
+            actual.commit()
+        except Exception as exc:
+            actual.session.rollback()
+            logger.warning("Bank sync failed for %s: %s", name, exc)
+            failures.append(name)
+    logger.info(
+        "Bank sync imported %d transactions; %d of %d accounts failed",
+        imported,
+        len(failures),
+        len(linked),
+    )
+    return tuple(failures)
 
 
 def fetch(settings: Settings, today: date) -> Snapshot:
@@ -30,13 +59,7 @@ def fetch(settings: Settings, today: date) -> Snapshot:
         password=settings.actual_password,
         file=settings.actual_budget_name,
     ) as actual:
-        if settings.bank_sync:
-            try:
-                imported = actual.run_bank_sync()
-                actual.commit()
-                logger.info("Bank sync imported %d transactions", len(imported))
-            except Exception as exc:
-                logger.warning("Bank sync failed, continuing with existing data: %s", exc)
+        failures = bank_sync(actual) if settings.bank_sync else ()
 
         session = actual.session
         accounts = [
@@ -64,4 +87,4 @@ def fetch(settings: Settings, today: date) -> Snapshot:
                 )
             )
     logger.info("Read %d accounts and %d transactions", len(accounts), len(txns))
-    return Snapshot(accounts, txns)
+    return Snapshot(accounts, txns, failures)

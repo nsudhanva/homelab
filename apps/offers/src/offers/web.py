@@ -14,10 +14,10 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from offers import views
-from offers.catalog import Catalog, Kind, describe, load_catalog
+from offers.catalog import Card, Catalog, Kind, describe, load_catalog
 from offers.config import Settings
 from offers.engine import OfferStatus, card_accounts, instances, unlinked_credits
-from offers.models import Account, OverrideStatus, Txn
+from offers.models import Account, OverrideStatus, State, Txn
 from offers.store import Store
 
 WEB_DIST = Path(__file__).parent / "web_dist"
@@ -175,11 +175,17 @@ class TotalOut(BaseModel):
     months: int
 
 
+class FeeItemOut(BaseModel):
+    name: str
+    amount: float
+
+
 class TrackerCard(BaseModel):
     card_id: str
     name: str
     issuer: str
     annual_fee: float
+    fees: list[FeeItemOut] = []
     account: AccountOut
     year_captured: float
     fee: FeeOut
@@ -272,6 +278,12 @@ def month_key(day: date) -> str:
 def month_start(key: str) -> date:
     year, month = map(int, key.split("-"))
     return date(year, month, 1)
+
+
+def fee_items(card: Card) -> list[FeeItemOut]:
+    """The parts of the yearly cost of a card: the annual fee, then each extra fee."""
+    items = [FeeItemOut(name="Annual fee", amount=card.annual_fee)] if card.annual_fee else []
+    return items + [FeeItemOut(name=f.name, amount=f.amount) for f in card.extra_fees]
 
 
 def fee_out(info: views.FeeInfo, captured: float) -> FeeOut:
@@ -413,7 +425,8 @@ def tracker(store: Store, catalog: Catalog, today: date, months_back: int) -> Tr
                 card_id=inst.card.id,
                 name=inst.card.name,
                 issuer=inst.card.issuer,
-                annual_fee=inst.card.annual_fee,
+                annual_fee=inst.card.total_fee,
+                fees=fee_items(inst.card),
                 account=account_out(inst.account),
                 year_captured=sum(
                     r.captured_cents / 100 for r in mine if r.window.start >= date(today.year, 1, 1)
@@ -455,7 +468,8 @@ def tracker(store: Store, catalog: Catalog, today: date, months_back: int) -> Tr
             card_id=card.id,
             name=card.name,
             issuer=card.issuer,
-            annual_fee=card.annual_fee,
+            annual_fee=card.total_fee,
+            fees=fee_items(card),
             account=account_out(account),
             year_captured=0,
             fee=fee_out(views.fee_info(card, account, txns, today), 0),
@@ -510,7 +524,7 @@ def tracker(store: Store, catalog: Catalog, today: date, months_back: int) -> Tr
             available=sum(r.instance.offer.value for r in now),
             captured=sum(r.captured_cents for r in now) / 100,
             open=sum(r.remaining_cents for r in now) / 100,
-            missed=sum(r.remaining_cents for r in last_month) / 100,
+            missed=sum(r.remaining_cents for r in last_month if r.state is not State.PENDING) / 100,
             used_count=sum(1 for r in now if r.captured_cents > 0),
             open_count=sum(1 for r in now if r.remaining_cents > 0),
             ending_soon=sum(

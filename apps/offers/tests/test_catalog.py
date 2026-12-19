@@ -94,3 +94,21 @@ def test_once_offer_needs_a_start() -> None:
         _catalog(
             [CARD], [{"id": "o", "card": "c", "name": "O", "kind": "activation", "period": "once"}]
         )
+
+
+def test_extra_fees_add_to_the_yearly_cost() -> None:
+    card = {
+        **CARD,
+        "annual_fee": 795,
+        "extra_fees": [{"name": "Authorized user card", "amount": 195}],
+    }
+    assert _catalog([card], []).card("c").total_fee == 990
+    assert _catalog([CARD], []).card("c").total_fee == 0
+    with pytest.raises(ValidationError):
+        _catalog([{**CARD, "extra_fees": [{"name": "Free", "amount": 0}]}], [])
+
+
+def test_repository_catalog_counts_every_yearly_fee() -> None:
+    catalog = load_catalog(REPO_CATALOG)
+    assert catalog.card("chase-sapphire-reserve").total_fee == 795 + 195
+    assert catalog.card("robinhood-gold-card").total_fee == 50

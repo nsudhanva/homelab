@@ -17,6 +17,8 @@ import {
 } from "@/lib/api";
 import {
   MONTH_NAMES,
+  feeBreakdown,
+  feeName,
   feeYearCaptured,
   holderLabel,
   issuerAccent,
@@ -120,7 +122,7 @@ function Hero({ data }: { data: Tracker }) {
           {c.missed > 0 && <Pill look="missed" text={`${money(c.missed)} missed last month`} />}
           {data.captured_total > 0 && (
             <span className="inline-flex items-center gap-2 rounded-full border bg-background px-3 py-1">
-              <Coins className="size-3.5 text-success" /> {money(data.captured_total)} captured so far, all cards
+              <Coins className="size-3.5 text-success" /> {money(data.captured_total)} captured so far on all cards
             </span>
           )}
         </div>
@@ -157,9 +159,9 @@ function Resets({ cards }: { cards: TrackerCard[] }) {
                 <span className="font-medium text-foreground">{shortCard(c.name)}</span>
                 {" · "}
                 {f.source === "fee" && f.fee_date
-                  ? `$${c.annual_fee} fee posted ${longDate(f.fee_date)}, so the fee year runs ${monthYear(f.year_start!)} – ${monthBefore(f.year_end!)}.`
+                  ? `${money(c.annual_fee)} a year${feeBreakdown(c) ? ` (${feeBreakdown(c)})` : ""}. ${feeName(c)} posted ${longDate(f.fee_date)}, so the fee year runs ${monthYear(f.year_start!)} – ${monthBefore(f.year_end!)}.`
                   : f.anniversary_month
-                    ? `The fee is not in your data. The card year most likely starts in ${MONTH_NAMES[f.anniversary_month - 1]}.`
+                    ? `The fee is not in your data. The card year starts in ${MONTH_NAMES[f.anniversary_month - 1]} (estimated).`
                     : "The fee date is not in your data."}{" "}
                 {cardYear.length
                   ? `${cardYear.join(", ")} ${cardYear.length === 1 ? "follows" : "follow"} the card year. Everything else follows the calendar.`
@@ -309,7 +311,7 @@ function FeeYear({ card }: { card: TrackerCard }) {
         <span className="tabular font-semibold text-success">{money(captured)}</span>
         <span className="text-muted-foreground">
           {" "}
-          of <span className="tabular">{money(card.annual_fee)}</span> fee earned back
+          of <span className="tabular">{money(card.annual_fee)}</span> {feeBreakdown(card) ? "in fees" : "fee"} earned back
         </span>
       </div>
       <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
@@ -318,9 +320,10 @@ function FeeYear({ card }: { card: TrackerCard }) {
           style={{ width: `${Math.min(100, (captured / card.annual_fee) * 100)}%` }}
         />
       </div>
+      {feeBreakdown(card) && <div className="tabular mt-1 text-[11px] text-muted-foreground">{feeBreakdown(card)}</div>}
       <div className="mt-1 text-[11px] text-muted-foreground">
         {f.source === "fee" && f.fee_date
-          ? `Annual fee posted ${longDate(f.fee_date)}`
+          ? `${feeName(card)} posted ${longDate(f.fee_date)}`
           : f.source === "catalog" && f.anniversary_month
             ? `Card year starts in ${MONTH_NAMES[f.anniversary_month - 1]} (estimated)`
             : "Annual fee date not found"}

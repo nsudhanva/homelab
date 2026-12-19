@@ -35,6 +35,19 @@ export function feeYearCaptured(card: TrackerCard): number {
   return card.fee.year_start ? card.fee.year_captured : card.year_captured;
 }
 
+/** "Annual fee $795 + Authorized user card $195" when the yearly cost has more than the annual fee. */
+export function feeBreakdown(card: TrackerCard): string | null {
+  const fees = card.fees ?? [];
+  if (fees.length === 0 || (fees.length === 1 && fees[0].name === "Annual fee")) return null;
+  return fees.map((f) => `${f.name} ${money(f.amount)}`).join(" + ");
+}
+
+/** The name of the fee whose posting date sets the fee year. */
+export function feeName(card: TrackerCard): string {
+  const fees = card.fees ?? [];
+  return fees.length === 0 || fees.some((f) => f.name === "Annual fee") ? "Annual fee" : fees[0].name;
+}
+
 const ISSUER_ACCENT: Record<string, string> = {
   "American Express": "from-amber-400 to-yellow-600",
   Chase: "from-sky-500 to-blue-700",

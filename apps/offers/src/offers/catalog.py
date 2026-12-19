@@ -236,6 +236,16 @@ class Rewards(BaseModel):
     note: str | None = None
 
 
+class ExtraFee(BaseModel):
+    """A yearly cost of a card besides its annual fee, for example an authorized user card or a
+    membership that the card requires. The fee year compares the credits with the total."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    name: str
+    amount: float = Field(gt=0)
+
+
 class Card(BaseModel):
     """A card product. ``account`` matches the names of the Actual accounts for this card.
 
@@ -253,7 +263,13 @@ class Card(BaseModel):
     account: str
     fee_payee: str | None = None
     anniversary_month: int | None = Field(default=None, ge=1, le=12)
+    extra_fees: tuple[ExtraFee, ...] = ()
     rewards: Rewards | None = None
+
+    @property
+    def total_fee(self) -> float:
+        """The annual fee plus every extra yearly fee."""
+        return self.annual_fee + sum(f.amount for f in self.extra_fees)
 
     @field_validator("account", "fee_payee")
     @classmethod

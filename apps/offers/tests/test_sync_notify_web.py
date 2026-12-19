@@ -353,3 +353,71 @@ def test_rates_show_only_current_bonuses(store, catalog, settings, accounts) -> 
     )
     gold = next(c for c in client.get("/api/tracker").json()["cards"] if c["card_id"] == "gold")
     assert [r["name"] for r in gold["rewards"]["rules"]] == ["Now"]
+
+
+def test_bank_sync_failure_is_reported_and_alerted_once(store, catalog, settings, accounts) -> None:
+    sender = FakeSender()
+    snapshot = _snapshot(accounts)
+    failed = Snapshot(snapshot.accounts, snapshot.transactions, ("Stock Plan",))
+    message = sync(store, catalog, settings, failed, date(2026, 11, 5), None, sender)
+    assert message.endswith("bank sync failed for Stock Plan")
+    alerts = [m for m in sender.messages if "bank sync failed" in m]
+    assert len(alerts) == 1 and "Stock Plan" in alerts[0]
+    sync(store, catalog, settings, failed, date(2026, 11, 5), None, sender)
+    assert len([m for m in sender.messages if "bank sync failed" in m]) == 1
+
+
+class FakeAccount:
+    def __init__(self, name: str, fails: bool) -> None:
+        self.id = self.name = name
+        self.account_sync_source = "simplefin"
+        self.account_id = f"remote-{name}"
+        self.fails = fails
+
+
+class FakeSession:
+    def __init__(self) -> None:
+        self.rollbacks = 0
+
+    def rollback(self) -> None:
+        self.rollbacks += 1
+
+
+class FakeActual:
+    def __init__(self, accounts: list[FakeAccount]) -> None:
+        self.accounts = accounts
+        self.session = FakeSession()
+        self.committed: list[str] = []
+        self._current: FakeAccount | None = None
+
+    def run_bank_sync(self, account: FakeAccount) -> list[object]:
+        self._current = account
+        if account.fails:
+            raise RuntimeError("ACCOUNT_NEEDS_ATTENTION")
+        return [object()]
+
+    def commit(self) -> None:
+        assert self._current is not None
+        self.committed.append(self._current.name)
+
+
+def test_one_failing_account_does_not_block_the_others(monkeypatch) -> None:
+    from offers import source
+
+    fake = FakeActual(
+        [FakeAccount("Card", False), FakeAccount("Stock Plan", True), FakeAccount("Bank", False)]
+    )
+    monkeypatch.setattr(source.q, "get_accounts", lambda session: fake.accounts)
+    assert source.bank_sync(fake) == ("Stock Plan",)
+    assert fake.committed == ["Card", "Bank"]
+    assert fake.session.rollbacks == 1
+
+
+def test_reminder_lead_grows_with_the_period(settings) -> None:
+    from offers.notify import lead_days
+    from offers.periods import Period
+
+    assert lead_days(Period.MONTHLY, settings) == settings.reminder_days
+    assert lead_days(Period.QUARTERLY, settings) == 14
+    assert lead_days(Period.SEMIANNUAL, settings) == 30
+    assert lead_days(Period.CARDMEMBER_YEAR, settings) == 30

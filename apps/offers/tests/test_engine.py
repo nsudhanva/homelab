@@ -1,10 +1,13 @@
+import re
 from datetime import date
+from pathlib import Path
 
 from conftest import txn
 
 from offers import engine
 from offers.catalog import Catalog, Detect, Offer, Rule
-from offers.models import Account, AIDecision, EvidenceKind, OverrideStatus, Source, State
+from offers.engine import collect, statuses
+from offers.models import Account, AIDecision, EvidenceKind, OverrideStatus, Source, State, Txn
 from offers.periods import Period
 
 
@@ -265,3 +268,50 @@ def test_period_before_the_data_is_flagged(catalog: Catalog, accounts) -> None:
     coffee = [r for r in rows if r.instance.offer.id == "gold-coffee"]
     assert travel.data_from == date(2026, 7, 20)
     assert coffee[0].data_from == date(2026, 7, 20) and coffee[1].data_from is None
+
+
+def _one_card(offers: list[dict], **card: object) -> Catalog:
+    base = {"id": "c", "name": "C", "issuer": "I", "account": "card", "annual_fee": 100}
+    return Catalog.model_validate({"cards": [{**base, **card}], "offers": offers})
+
+
+def _run(catalog: Catalog, txns: list[Txn], today: date):
+    accounts = [Account("a", "Card")]
+    result = collect(catalog, accounts, txns, threshold=0.85, ai_decisions={}, user_decisions={})
+    rows = statuses(catalog, accounts, txns, result.evidence, {}, min(t.date for t in txns), today)
+    return result, rows
+
+
+def test_credit_in_the_grace_counts_for_an_offer_without_a_usage_rule() -> None:
+    catalog = _one_card(
+        [
+            {
+                "id": "hotel",
+                "card": "c",
+                "name": "Hotel",
+                "value": 250,
+                "period": "annual",
+                "valid_from": "2026-01-01",
+                "valid_to": "2026-12-31",
+                "detect": {"credit": {"payee": "hotel credit"}},
+            }
+        ]
+    )
+    txns = [
+        Txn("x", "a", date(2026, 3, 1), -500, "Coffee", "Coffee"),
+        Txn("cr", "a", date(2027, 1, 10), 25000, "Hotel Credit", "Hotel Credit"),
+    ]
+    result, rows = _run(catalog, txns, date(2027, 1, 15))
+    assert [e.period_start for e in result.evidence] == [date(2026, 1, 1)]
+    assert rows[0].state is State.CREDITED and rows[0].captured_cents == 25000
+
+
+def test_authorized_user_fee_does_not_move_the_card_year() -> None:
+    from offers.catalog import load_catalog
+
+    repo = load_catalog(Path(__file__).resolve().parents[1] / "catalog.yaml")
+    csr = repo.card("chase-sapphire-reserve")
+    pattern = re.compile(csr.fee_payee or "", re.IGNORECASE)
+    assert pattern.search("Annual Membership Fee")
+    assert not pattern.search("Authorized User Annual Membership Fee")
+    assert not pattern.search("Annual Membership Fee Authorized User")

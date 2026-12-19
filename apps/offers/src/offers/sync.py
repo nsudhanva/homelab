@@ -72,9 +72,13 @@ def sync(
 ) -> str:
     store.replace_snapshot(snapshot.accounts, snapshot.transactions)
     result = evaluate(store, catalog, settings, matcher)
-    sent = notify(store, catalog, settings, today, sender) if sender else []
-    return (
+    failures = snapshot.bank_sync_failures
+    sent = notify(store, catalog, settings, today, sender, failures) if sender else []
+    message = (
         f"{len(snapshot.transactions)} transactions, {len(result.evidence)} evidence, "
         f"{len(result.review)} low-confidence AI, {len(result.pending_ai)} undecided, "
         f"{len(sent)} messages"
     )
+    if failures:
+        message += f"; bank sync failed for {', '.join(failures)}"
+    return message

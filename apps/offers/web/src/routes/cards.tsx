@@ -6,6 +6,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { trackerApi } from "@/lib/api";
 import {
   MONTH_NAMES,
+  feeBreakdown,
+  feeName,
   feeYearCaptured,
   holderLabel,
   issuerAccent,
@@ -33,8 +35,8 @@ function Cards() {
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Cards</h1>
         <p className="text-sm text-muted-foreground">
-          Credits captured in each card's fee year, the 12 months between two annual fees, compared with the fee.
-          Each offer says when it resets.
+          Each card shows the credits captured in its fee year and compares them with its yearly fees. The fee
+          year is the 12 months between two annual fees. Each offer says when it resets.
         </p>
       </div>
 
@@ -54,8 +56,9 @@ function Cards() {
                   </div>
                   {card.annual_fee > 0 && (
                     <div className="text-right text-xs text-muted-foreground">
-                      Annual fee
+                      {feeBreakdown(card) ? "Fees each year" : "Annual fee"}
                       <div className="tabular text-sm font-medium text-foreground">{money(card.annual_fee)}</div>
+                      {feeBreakdown(card) && <div className="tabular">{feeBreakdown(card)}</div>}
                     </div>
                   )}
                 </div>
@@ -69,12 +72,12 @@ function Cards() {
                     </div>
                     <div className="flex items-baseline justify-between">
                       <span className="tabular text-2xl font-semibold text-success">{money(captured)}</span>
-                      <span className="tabular text-xs text-muted-foreground">{Math.round(coverage)}% of the fee</span>
+                      <span className="tabular text-xs text-muted-foreground">{Math.round(coverage)}% of the {feeBreakdown(card) ? "fees" : "fee"}</span>
                     </div>
-                    <Progress value={Math.min(100, coverage)} className="h-2" aria-label="Share of the annual fee earned back" />
+                    <Progress value={Math.min(100, coverage)} className="h-2" aria-label="Share of the yearly fees earned back" />
                     <div className="text-xs text-muted-foreground">
                       {f.source === "fee" && f.fee_date
-                        ? `Annual fee posted ${longDate(f.fee_date)}.`
+                        ? `${feeName(card)} posted ${longDate(f.fee_date)}.`
                         : f.anniversary_month
                           ? `Card year starts in ${MONTH_NAMES[f.anniversary_month - 1]} (estimated; the fee is not in your data).`
                           : "The annual fee date is not in your data."}

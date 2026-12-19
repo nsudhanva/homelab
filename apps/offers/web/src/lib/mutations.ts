@@ -21,7 +21,7 @@ export function useOverride() {
       mutation.mutate(body, {
         onSuccess: () => {
           if (!body.status) {
-            toast("Correction removed", { description: `${name} · ${label}` });
+            toast("Mark removed", { description: `${name} · ${label}` });
             return;
           }
           toast.success(body.status === "used" ? `Marked used: ${name}` : `Not interested: ${name}`, {

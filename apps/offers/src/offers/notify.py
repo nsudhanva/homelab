@@ -3,6 +3,7 @@ never sends the same reminder twice."""
 
 import html
 import logging
+from collections.abc import Sequence
 from datetime import date, timedelta
 from typing import Protocol
 
@@ -11,6 +12,7 @@ import httpx
 from offers.catalog import Catalog
 from offers.config import Settings
 from offers.models import State
+from offers.periods import Period
 from offers.store import Store
 from offers.views import all_statuses, dollars
 
@@ -47,16 +49,46 @@ class Telegram:
             return False
 
 
+LONG_LEAD_DAYS = {Period.QUARTERLY: 14}
+
+
+def lead_days(period: Period, settings: Settings) -> int:
+    """Days before the end of a period that its reminder goes out. A longer period needs more
+    time to use its credit, for example a restaurant booking or a hotel stay."""
+    if period is Period.MONTHLY:
+        return settings.reminder_days
+    return max(settings.reminder_days, LONG_LEAD_DAYS.get(period, 30))
+
+
 def _label(account_name: str, offer_name: str) -> str:
     return f"{html.escape(offer_name)} <i>({html.escape(account_name)})</i>"
 
 
 def notify(
-    store: Store, catalog: Catalog, settings: Settings, today: date, sender: Sender
+    store: Store,
+    catalog: Catalog,
+    settings: Settings,
+    today: date,
+    sender: Sender,
+    bank_sync_failures: Sequence[str] = (),
 ) -> list[str]:
     """Send the due messages. Returns the keys of the messages sent."""
     link = f'\n\n<a href="{settings.public_url}">Open the offers dashboard</a>'
     sent: list[str] = []
+
+    if bank_sync_failures:
+        key = f"bank-sync:{today.isoformat()}"
+        if not store.was_sent(key):
+            names = ", ".join(html.escape(n) for n in bank_sync_failures)
+            text = (
+                "<b>The bank sync failed</b>\n"
+                f"Actual Budget did not import new transactions for {names}. Fix the connection "
+                "at SimpleFIN Bridge, then run the bank sync in Actual Budget. The other "
+                "accounts synced."
+            )
+            if sender.send(text):
+                store.mark_sent(key)
+                sent.append(key)
 
     latest = max((t.date for t in store.transactions()), default=None)
     stale = latest is None or (today - latest).days > STALE_DAYS
@@ -85,7 +117,7 @@ def notify(
         return (
             not stale
             and r.state in (State.UNUSED, State.PARTIAL)
-            and r.window.days_left(today) <= settings.reminder_days
+            and r.window.days_left(today) <= lead_days(r.instance.offer.period, settings)
         )
 
     fresh = []
@@ -119,7 +151,7 @@ def notify(
         ended = [r for r in rows if r.window.end == last_month_end]
         if ended:
             captured = sum(r.captured_cents for r in ended)
-            missed = [r for r in ended if r.remaining_cents > 0]
+            missed = [r for r in ended if r.remaining_cents > 0 and r.state is not State.PENDING]
             lines = [
                 f"<b>Offers in {last_month:%B %Y}</b>",
                 f"Captured: {dollars(captured)}",
