@@ -1,4 +1,5 @@
 from datetime import date
+from typing import Any, cast
 
 from conftest import txn
 from fastapi.testclient import TestClient
@@ -408,7 +409,7 @@ def test_one_failing_account_does_not_block_the_others(monkeypatch) -> None:
         [FakeAccount("Card", False), FakeAccount("Stock Plan", True), FakeAccount("Bank", False)]
     )
     monkeypatch.setattr(source.q, "get_accounts", lambda session: fake.accounts)
-    assert source.bank_sync(fake) == ("Stock Plan",)
+    assert source.bank_sync(cast(Any, fake)) == ("Stock Plan",)
     assert fake.committed == ["Card", "Bank"]
     assert fake.session.rollbacks == 1
 
