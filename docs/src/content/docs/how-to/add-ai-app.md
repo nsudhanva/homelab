@@ -17,7 +17,7 @@ In `apps/receipt-reader/pyproject.toml`, add `homelab-ai` as a path dependency. 
 ```toml
 [project]
 dependencies = [
-    "pydantic>=2.9.0",
+    "pydantic>=2.14.4",
     "homelab-ai",
 ]
 
@@ -26,10 +26,10 @@ homelab-ai = { path = "../../packages/homelab-ai", editable = true }
 
 [dependency-groups]
 dev = [
-    "pydantic-ai>=2.63.0",
-    "pytest>=8.3.0",
-    "ruff>=0.16.8",
-    "ty>=0.0.81",
+    "pydantic-ai>=2.83.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
 ]
 ```
 

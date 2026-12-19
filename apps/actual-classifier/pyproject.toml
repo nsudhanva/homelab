@@ -5,9 +5,9 @@ description = "AI-powered transaction classifier and tagger for Actual Budget"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "pydantic>=2.9.0",
-    "pydantic-settings>=2.5.0",
-    "actualpy>=0.22.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "actualpy>=0.23.0",
     "homelab-ai",
 ]
 
@@ -26,9 +26,9 @@ testpaths = ["tests"]
 
 [dependency-groups]
 dev = [
-    "pytest>=8.3.0",
-    "ruff>=0.16.8",
-    "ty>=0.0.81",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
 ]
 
 [tool.ruff]

@@ -5,11 +5,11 @@ description = "AI-powered Alertmanager Webhook Relay for Telegram"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "fastapi>=0.115.0",
-    "uvicorn[standard]>=0.30.0",
-    "httpx>=0.27.0",
-    "pydantic>=2.9.0",
-    "pydantic-settings>=2.5.0",
+    "fastapi>=0.168.3",
+    "uvicorn[standard]>=0.58.0",
+    "httpx>=0.29.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
     "homelab-ai",
 ]
 
@@ -26,10 +26,10 @@ testpaths = ["tests"]
 
 [dependency-groups]
 dev = [
-    "pytest>=8.3.0",
-    "pytest-asyncio>=0.24.0",
-    "ruff>=0.16.8",
-    "ty>=0.0.81",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
 ]
 
 [tool.ruff]
