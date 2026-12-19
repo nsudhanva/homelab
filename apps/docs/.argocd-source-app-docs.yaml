@@ -1,3 +1,3 @@
 kustomize:
   images:
-  - ghcr.io/nsudhanva/homelab-docs:latest@sha256:ff1a74466ad89c48708970aee9cb046dbc54663e9889631bddd17811b12ba7f2
+  - ghcr.io/nsudhanva/homelab-docs:latest@sha256:495091e92b64512482c242915f7ea16f462a21762e2cc74b518e6a0ce5539590
