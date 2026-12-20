@@ -75,6 +75,8 @@ cards:
     account: freedom flex
     rewards:
       base: 1
+      note: >-
+        Points Boost on Chase Travel can make select hotel redemptions worth up to 10% more.
       bonuses:
         - name: Quarterly categories (Q3 2026)
           rate: 5
@@ -91,7 +93,7 @@ cards:
           valid_from: 2026-10-01
           valid_to: 2026-12-31
           activation_offer: freedom-flex-5-percent
-          note: grocery stores (not Walmart or Target), dining, American Red Cross
+          note: grocery stores (not Walmart or Target), dining (7% total with the 3% dining rate), American Red Cross
         - name: Quarterly categories (Q1 2027)
           rate: 5
           types: [groceries, streaming]
@@ -100,6 +102,14 @@ cards:
           valid_to: 2027-03-31
           activation_offer: freedom-flex-5-percent
           note: grocery stores (not Walmart or Target), top streaming services
+        - name: Quarterly categories (Q2 2027)
+          rate: 5
+          types: [gas, transit, entertainment]
+          cap: {amount: 1500, period: quarter, after_rate: 1}
+          valid_from: 2027-04-01
+          valid_to: 2027-06-30
+          activation_offer: freedom-flex-5-percent
+          note: gas stations, EV charging, public transit, live entertainment
         - name: Chase Travel
           rate: 5
           note: booked through Chase Travel
@@ -322,7 +332,9 @@ offers:
     valid_from: 2026-01-01
     valid_to: 2026-12-31
     how_to_use: >-
-      Book a prepaid stay of two nights or more at a select hotel brand through Chase Travel.
+      Book a prepaid stay of two nights or more through Chase Travel at IHG, Montage, Pendry,
+      Omni, Virgin Hotels, Minor Hotels, or Pan Pacific. One $250 limit for the account, also
+      for stays that the authorized user books.
     detect:
       credit:
         payee: hotel credit
@@ -399,10 +411,10 @@ offers:
     promos:
       - name: Store promo
         value: 10
-        payee: via doordash|dashmart
+        payee: via doordash|dashmart|walgreens|\bcvs\b|rite aid|7-?eleven|apna\s?bazar|safeway|sprouts|target|costco|smart\s*&?\s*final|trader joe|whole foods|aldi|kroger|ralphs|vons|albertsons|wegmans|publix|h-?e-?b|meijer|total wine|bevmo|petco|petsmart|sephora|ulta|best buy|home depot|lowe'?s|staples|office depot|dollar general|dollar tree|family dollar|wawa|sheetz|circle k|speedway|grocery|supermarket|pharmacy|drugstore
       - name: Store promo
         value: 10
-        payee: via doordash|dashmart
+        payee: via doordash|dashmart|walgreens|\bcvs\b|rite aid|7-?eleven|apna\s?bazar|safeway|sprouts|target|costco|smart\s*&?\s*final|trader joe|whole foods|aldi|kroger|ralphs|vons|albertsons|wegmans|publix|h-?e-?b|meijer|total wine|bevmo|petco|petsmart|sephora|ulta|best buy|home depot|lowe'?s|staples|office depot|dollar general|dollar tree|family dollar|wawa|sheetz|circle k|speedway|grocery|supermarket|pharmacy|drugstore
       - name: Restaurant promo
         value: 5
         payee: ^doordash$
@@ -422,10 +434,10 @@ offers:
     promos:
       - name: Store promo
         value: 10
-        payee: via doordash|dashmart
+        payee: via doordash|dashmart|walgreens|\bcvs\b|rite aid|7-?eleven|apna\s?bazar|safeway|sprouts|target|costco|smart\s*&?\s*final|trader joe|whole foods|aldi|kroger|ralphs|vons|albertsons|wegmans|publix|h-?e-?b|meijer|total wine|bevmo|petco|petsmart|sephora|ulta|best buy|home depot|lowe'?s|staples|office depot|dollar general|dollar tree|family dollar|wawa|sheetz|circle k|speedway|grocery|supermarket|pharmacy|drugstore
       - name: Store promo
         value: 10
-        payee: via doordash|dashmart
+        payee: via doordash|dashmart|walgreens|\bcvs\b|rite aid|7-?eleven|apna\s?bazar|safeway|sprouts|target|costco|smart\s*&?\s*final|trader joe|whole foods|aldi|kroger|ralphs|vons|albertsons|wegmans|publix|h-?e-?b|meijer|total wine|bevmo|petco|petsmart|sephora|ulta|best buy|home depot|lowe'?s|staples|office depot|dollar general|dollar tree|family dollar|wawa|sheetz|circle k|speedway|grocery|supermarket|pharmacy|drugstore
       - name: Order promo
         value: 15
     detect:
@@ -442,7 +454,8 @@ offers:
     enrollment: true
     how_to_use: >-
       The card includes Apple TV and Apple Music for the primary cardmember. Activate them in
-      the Chase app by June 22, 2027, and cancel any paid Apple TV or Apple Music subscription.
+      the Chase app by June 22, 2027. Existing individual subscriptions pause automatically,
+      and an Apple One subscription gets $8 off each month for each service ($16 total).
 
   - id: csr-dashpass
     card: chase-sapphire-reserve

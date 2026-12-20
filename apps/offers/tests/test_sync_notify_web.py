@@ -435,3 +435,12 @@ def test_reminder_lead_grows_with_the_period(settings) -> None:
     assert lead_days(Period.QUARTERLY, settings) == 14
     assert lead_days(Period.SEMIANNUAL, settings) == 30
     assert lead_days(Period.CARDMEMBER_YEAR, settings) == 30
+
+
+def test_source_description_combines_imported_description_and_notes() -> None:
+    from offers.source import _description
+
+    assert _description("DoorDash", "DD *DOORDASH CVS") == "DoorDash · DD *DOORDASH CVS"
+    assert _description("Costco", "costco") == "Costco"
+    assert _description(None, "DD *DOORDASH APNABAZAR") == "DD *DOORDASH APNABAZAR"
+    assert _description("", None) == ""

@@ -112,3 +112,16 @@ def test_repository_catalog_counts_every_yearly_fee() -> None:
     catalog = load_catalog(REPO_CATALOG)
     assert catalog.card("chase-sapphire-reserve").total_fee == 795 + 195
     assert catalog.card("robinhood-gold-card").total_fee == 50
+
+
+def test_doordash_store_promo_matches_grocery_and_drugstore_notes() -> None:
+    catalog = load_catalog(REPO_CATALOG)
+    for offer_id in ("csr-doordash", "csr-doordash-2026-10"):
+        offer = catalog.offer(offer_id)
+        assert offer is not None
+        store_promo = next(p for p in offer.promos if p.name == "Store promo")
+        assert store_promo.accepts(("DoorDash", "DoorDash · DD *DOORDASH APNABAZAR"))
+        assert store_promo.accepts(("DoorDash", "DoorDash · DD *DOORDASH CVS"))
+        assert store_promo.accepts(("Walgreens via DoorDash", "DD *DOORDASH WALGREENS"))
+        assert not store_promo.accepts(("DoorDash", "DoorDash · DD *DOORDASH PAVBHAJIA"))
+        assert not store_promo.accepts(("DoorDash", "DoorDash · DD *DOORDASH MOLLYTEA-"))

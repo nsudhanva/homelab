@@ -52,6 +52,22 @@ def bank_sync(actual: Actual) -> tuple[str, ...]:
     return tuple(failures)
 
 
+def _description(imported_description: str | None, notes: str | None) -> str:
+    """Combine Actual's imported description and notes without repeating identical text.
+
+    SimpleFIN stores the cleaned merchant name in ``imported_description`` and the raw bank
+    memo (for example ``DD *DOORDASH CVS``) in ``notes``.
+    """
+    parts: list[str] = []
+    seen: set[str] = set()
+    for raw in (imported_description, notes):
+        text = (raw or "").strip()
+        if text and text.casefold() not in seen:
+            parts.append(text)
+            seen.add(text.casefold())
+    return " · ".join(parts)
+
+
 def fetch(settings: Settings, today: date) -> Snapshot:
     since = today - timedelta(days=settings.lookback_days) if settings.lookback_days else None
     with Actual(
@@ -82,7 +98,7 @@ def fetch(settings: Settings, today: date) -> Snapshot:
                     date=t.get_date(),
                     amount_cents=t.amount or 0,
                     payee=(payees.get(t.payee_id) if t.payee_id else "") or "",
-                    description=t.imported_description or "",
+                    description=_description(t.imported_description, t.notes),
                     category=(categories.get(t.category_id) if t.category_id else "") or "",
                 )
             )

@@ -356,3 +356,84 @@ def test_partial_mark_records_some_uses_and_adds_posted_credits() -> None:
     assert row(txns, {}).state is State.USED
     credited = row([*txns, Txn("cr", "a", date(2026, 12, 20), 25000, "Edit Credit", "")], {key: 1})
     assert credited.state is State.USED and credited.captured_cents == 50000
+
+
+def test_ai_and_manual_credits_count_for_one_offer_only() -> None:
+    catalog = _one_card(
+        [
+            {
+                "id": "a",
+                "card": "c",
+                "name": "A",
+                "value": 250,
+                "period": "annual",
+                "detect": {"credit": {"payee": "never-matches"}, "keywords": ["stay"]},
+            },
+            {
+                "id": "b",
+                "card": "c",
+                "name": "B",
+                "value": 250,
+                "period": "annual",
+                "detect": {"credit": {"payee": "also-never"}, "keywords": ["stay"]},
+            },
+        ]
+    )
+    accounts = [Account("a", "Card")]
+    credit = Txn("cr", "a", date(2026, 8, 1), 25000, "Chase Stay Credit", "")
+    fp_a = catalog.offers[0].fingerprint()
+    fp_b = catalog.offers[1].fingerprint()
+    ai = {
+        ("cr", "a", fp_a): AIDecision(True, 0.95, "matches A"),
+        ("cr", "b", fp_b): AIDecision(True, 0.95, "matches B"),
+    }
+    res_ai = collect(
+        catalog, accounts, [credit], threshold=0.85, ai_decisions=ai, user_decisions={}
+    )
+    assert [e.offer_id for e in res_ai.evidence] == ["a"]
+
+    res_manual = collect(
+        catalog,
+        accounts,
+        [credit],
+        threshold=0.85,
+        ai_decisions={},
+        user_decisions={("cr", "a"): True, ("cr", "b"): True},
+    )
+    assert [e.offer_id for e in res_manual.evidence] == ["a"]
+
+
+def test_captured_between_counts_posted_credits_with_partial_mark() -> None:
+    from offers.views import captured_between
+
+    catalog = _one_card(
+        [
+            {
+                "id": "edit",
+                "card": "c",
+                "name": "Edit",
+                "value": 500,
+                "uses": 2,
+                "period": "annual",
+                "detect": {"credit": {"payee": "edit credit"}},
+            }
+        ]
+    )
+    accounts = [Account("a", "Card")]
+    cr = Txn("cr", "a", date(2026, 12, 20), 25000, "Edit Credit", "")
+    txns = [Txn("x", "a", date(2026, 7, 10), -500, "Coffee", ""), cr]
+    key = ("edit", "a", date(2026, 1, 1))
+    result = collect(catalog, accounts, txns, threshold=0.85, ai_decisions={}, user_decisions={})
+    row = statuses(
+        catalog,
+        accounts,
+        txns,
+        result.evidence,
+        {key: OverrideStatus.USED},
+        date(2026, 1, 1),
+        date(2026, 12, 21),
+        {key: 1},
+    )[0]
+    by_id = {t.id: t for t in txns}
+    assert captured_between(row, by_id, date(2026, 7, 1), date(2027, 7, 1)) == 25000
+    assert captured_between(row, by_id, date(2026, 1, 1), date(2027, 1, 1)) == 50000

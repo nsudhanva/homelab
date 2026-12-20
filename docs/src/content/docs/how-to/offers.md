@@ -115,7 +115,7 @@ Each offer resets on a fixed cycle. The cycle does not depend on the date that y
 
 Offers finds the annual fee with the `fee_payee` rule of the card. The month of the latest fee starts the card-member year and the fee year of the card. When Actual Budget has no fee transaction, `anniversary_month` in the catalog sets the month, and the dashboard marks it as estimated.
 
-The fee year is the 12 months between two annual fees. The card header compares the credits captured in the fee year with the fee. A posted credit counts on its posting date. A use without a credit counts in the period in which it starts.
+The fee year is the 12 months between two annual fees. The card header compares the credits captured in the fee year with the fee. A posted credit counts on its posting date, including when the period also has a partial mark. A use without a credit counts in the period in which it starts.
 
 If a card has `extra_fees`, the card header compares the credits with the annual fee plus the extra fees, and it lists each fee. The catalog has two extra fees:
 
@@ -275,7 +275,7 @@ Each offer has these fields:
 | `detect.keywords` | Whole words that send a transaction to the AI when no rule matches |
 | `detect.ai_hint` | The eligibility text that the AI uses |
 
-A rule has a `payee` regular expression, which Offers tests against the payee name and against the bank description. It can also have `min_amount` and `max_amount`.
+A rule has a `payee` regular expression, which Offers tests against the payee name and against the bank description (including Actual Budget's notes field, where SimpleFIN stores the raw bank memo). It can also have `min_amount` and `max_amount`.
 
 Validate the catalog before you push:
 

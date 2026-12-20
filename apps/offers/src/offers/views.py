@@ -113,11 +113,18 @@ def cycle_text(offer: Offer, info: FeeInfo | None) -> str:
 def captured_between(row: OfferStatus, txns: dict[str, Txn], start: date, end: date) -> int:
     """The part of a period's captured value that falls between ``start`` and ``end``.
 
-    A posted credit counts on its posting date. A use without a credit counts in the period
-    in which it starts.
+    A posted credit counts on its posting date, including when the period also has a partial
+    or ignored mark. Any remaining captured value (an in-app use or a manual mark) counts in
+    the period in which it starts.
     """
     credits = [e for e in row.evidence if e.kind is EvidenceKind.CREDIT and e.txn_id in txns]
-    if credits and row.override is None:
-        inside = sum(e.amount_cents for e in credits if start <= txns[e.txn_id].date < end)
-        return min(inside, row.captured_cents)
-    return row.captured_cents if start <= row.window.start < end else 0
+    if not credits:
+        return row.captured_cents if start <= row.window.start < end else 0
+    all_credits = sum(e.amount_cents for e in credits)
+    inside_credits = sum(e.amount_cents for e in credits if start <= txns[e.txn_id].date < end)
+    credited_share = min(all_credits, row.captured_cents)
+    inside = min(inside_credits, credited_share)
+    extra = row.captured_cents - credited_share
+    if extra > 0 and start <= row.window.start < end:
+        inside += extra
+    return min(inside, row.captured_cents)

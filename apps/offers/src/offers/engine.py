@@ -175,11 +175,15 @@ def collect(
         txn = candidate.txn
         if txn.id in matched or NOT_AN_OFFER.search(txn.text):
             continue
+        if candidate.kind is EvidenceKind.CREDIT and txn.id in credited:
+            continue
         if not _relevant(offer, txn, candidate.kind):
             continue
         user = user_decisions.get((txn.id, offer.id))
         if user is not None:
             if user:
+                if candidate.kind is EvidenceKind.CREDIT:
+                    credited.add(txn.id)
                 result.evidence.append(make_evidence(candidate, Source.MANUAL, 1.0, "confirmed"))
             continue
         decision = ai_decisions.get((txn.id, offer.id, candidate.fingerprint))
@@ -187,6 +191,8 @@ def collect(
             result.pending_ai.append(candidate)
         else:
             if decision.match:
+                if candidate.kind is EvidenceKind.CREDIT:
+                    credited.add(txn.id)
                 reason = f"AI: {decision.reason}"
                 result.evidence.append(
                     make_evidence(candidate, Source.AI, decision.confidence, reason)
