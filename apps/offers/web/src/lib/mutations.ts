@@ -91,11 +91,12 @@ export function useCellMark() {
         account_id: body.account_id,
         period_start: body.period_start,
         status: body.status,
+        uses: body.uses,
       }),
     onMutate: async (body) => {
       await client.cancelQueries({ queryKey: ["dashboard", "tracker"] });
       const previous = client.getQueriesData<Tracker>({ queryKey: ["dashboard", "tracker"] });
-      if (body.status) client.setQueriesData<Tracker>({ queryKey: ["dashboard", "tracker"] }, (d) => d && markCell(d, body));
+      if (body.status && !body.uses) client.setQueriesData<Tracker>({ queryKey: ["dashboard", "tracker"] }, (d) => d && markCell(d, body));
       return { previous };
     },
     onError: (_error, _body, context) => {
@@ -107,7 +108,14 @@ export function useCellMark() {
         toast("Mark removed", { description: `${body.name} · ${body.label}` });
         return;
       }
-      const verb = body.status === "ignored" ? "Not interested" : body.kind === "activation" ? "Activated" : "Marked used";
+      const verb =
+        body.status === "ignored"
+          ? "Not interested"
+          : body.kind === "activation"
+            ? "Activated"
+            : body.uses
+              ? `Marked ${body.uses} use${body.uses === 1 ? "" : "s"}`
+              : "Marked used";
       toast.success(`${verb}: ${body.name}`, {
         description: body.label,
         action: { label: "Undo", onClick: () => mutation.mutate({ ...body, status: null }) },

@@ -141,6 +141,19 @@ def test_api_and_actions(store, catalog: Catalog, settings, accounts, tmp_path) 
     assert store.overrides() == {("gold-rides", "a-gold", date(2026, 11, 1)): OverrideStatus.USED}
     assert client.post("/api/override", json={**body, "status": None}).status_code == 204
     assert store.overrides() == {}
+    # gold-rides has one use, so a partial mark is refused
+    assert client.post("/api/override", json={**body, "uses": 1}).status_code == 422
+    assert (
+        client.post("/api/override", json={**body, "status": "ignored", "uses": 1}).status_code
+        == 422
+    )
+
+
+def test_store_keeps_partial_mark_uses(store) -> None:
+    store.set_override("o", "a", date(2026, 1, 1), OverrideStatus.USED, 1)
+    store.set_override("p", "a", date(2026, 1, 1), OverrideStatus.USED)
+    assert store.override_uses() == {("o", "a", date(2026, 1, 1)): 1}
+    assert set(store.overrides()) == {("o", "a", date(2026, 1, 1)), ("p", "a", date(2026, 1, 1))}
 
 
 def test_account_display_fields() -> None:

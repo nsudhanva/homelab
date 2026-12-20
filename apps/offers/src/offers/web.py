@@ -142,6 +142,7 @@ class TrackerRow(BaseModel):
     value: float
     period: str
     uses: int
+    partial_marks: bool = False
     how_to_use: str | None
     cells: list[Cell]
 
@@ -222,6 +223,7 @@ class OverrideIn(BaseModel):
     account_id: str
     period_start: date
     status: Literal["used", "ignored"] | None
+    uses: int | None = None
 
 
 def account_out(account: Account) -> AccountOut:
@@ -454,6 +456,7 @@ def tracker(store: Store, catalog: Catalog, today: date, months_back: int) -> Tr
                 value=offer.value,
                 period=offer.period.value,
                 uses=offer.uses,
+                partial_marks=offer.kind is Kind.CREDIT and not offer.promos and offer.uses > 1,
                 how_to_use=offer.how_to_use,
                 cells=cells,
             )
@@ -700,8 +703,22 @@ def create_app(
 
     @app.post("/api/override", status_code=204)
     def override(body: OverrideIn) -> Response:
-        if catalog.offer(body.offer_id) is None:
+        offer = catalog.offer(body.offer_id)
+        if offer is None:
             raise HTTPException(404, "unknown offer")
+        uses = body.uses
+        if uses is not None:
+            if (
+                body.status != "used"
+                or offer.kind is Kind.ACTIVATION
+                or offer.promos
+                or offer.uses < 2
+            ):
+                raise HTTPException(422, "uses needs a used mark on an offer with several uses")
+            if not 1 <= uses <= offer.uses:
+                raise HTTPException(422, f"uses must be from 1 to {offer.uses}")
+            if uses == offer.uses:
+                uses = None
         s = store()
         try:
             periods = {
@@ -715,6 +732,7 @@ def create_app(
                 body.account_id,
                 body.period_start,
                 OverrideStatus(body.status) if body.status else None,
+                uses,
             )
         finally:
             s.close()

@@ -301,11 +301,13 @@ offers:
     card: chase-sapphire-reserve
     name: The Edit hotel credit
     value: 500
+    uses: 2
     period: annual
     valid_from: 2026-01-01
     how_to_use: >-
       Two credits of $250 for prepaid stays of two nights or more booked through The Edit
-      by Chase Travel.
+      by Chase Travel. One $500 limit for the account, also for stays that the authorized
+      user books.
     detect:
       credit:
         payee: the edit|edit credit
@@ -378,7 +380,10 @@ offers:
     value: 10
     period: monthly
     valid_to: 2027-09-30
-    how_to_use: The credit is in the Lyft app. Use it on a ride paid with the Sapphire Reserve.
+    how_to_use: >-
+      The credit is in the Lyft app. Use it on a ride paid with the Sapphire Reserve. The
+      account gets one $10 credit each month, in the Lyft app of the person who added the card
+      first.
     detect:
       usage:
         payee: \blyft\b
@@ -436,8 +441,8 @@ offers:
     valid_to: 2027-06-22
     enrollment: true
     how_to_use: >-
-      The card includes Apple TV and Apple Music. Activate them in the Chase app by
-      June 22, 2027, and cancel any paid Apple TV or Apple Music subscription.
+      The card includes Apple TV and Apple Music for the primary cardmember. Activate them in
+      the Chase app by June 22, 2027, and cancel any paid Apple TV or Apple Music subscription.
 
   - id: csr-dashpass
     card: chase-sapphire-reserve
@@ -449,7 +454,8 @@ offers:
     enrollment: true
     how_to_use: >-
       The card includes DashPass. Activate it in the DoorDash app with the card. The DoorDash
-      promos need it.
+      promos need it. The authorized user can activate it in their own DoorDash account with
+      their card. The membership of everyone on the account ends on the same date.
 
   - id: csr-ihg-platinum
     card: chase-sapphire-reserve

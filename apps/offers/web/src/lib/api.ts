@@ -71,6 +71,8 @@ export type OverrideBody = {
   account_id: string;
   period_start: string;
   status: "used" | "ignored" | null;
+  /** For a "used" mark on an offer with several uses: how many of them you used. */
+  uses?: number;
 };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -127,6 +129,8 @@ export type TrackerRow = {
   value: number;
   period: string;
   uses: number;
+  /** True when a "used" mark can record only some of the uses. */
+  partial_marks: boolean;
   how_to_use: string | null;
   cells: Cell[];
 };

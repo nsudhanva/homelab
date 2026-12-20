@@ -315,3 +315,44 @@ def test_authorized_user_fee_does_not_move_the_card_year() -> None:
     assert pattern.search("Annual Membership Fee")
     assert not pattern.search("Authorized User Annual Membership Fee")
     assert not pattern.search("Annual Membership Fee Authorized User")
+
+
+def test_partial_mark_records_some_uses_and_adds_posted_credits() -> None:
+    catalog = _one_card(
+        [
+            {
+                "id": "edit",
+                "card": "c",
+                "name": "Edit",
+                "value": 500,
+                "uses": 2,
+                "period": "annual",
+                "detect": {"credit": {"payee": "edit credit"}},
+            }
+        ]
+    )
+    accounts = [Account("a", "Card")]
+    txns = [Txn("x", "a", date(2026, 3, 1), -500, "Coffee", "Coffee")]
+    key = ("edit", "a", date(2026, 1, 1))
+    marks = {key: OverrideStatus.USED}
+
+    def row(txns: list[Txn], uses: dict) -> engine.OfferStatus:
+        result = collect(
+            catalog, accounts, txns, threshold=0.85, ai_decisions={}, user_decisions={}
+        )
+        return statuses(
+            catalog,
+            accounts,
+            txns,
+            result.evidence,
+            marks,
+            date(2026, 1, 1),
+            date(2026, 12, 19),
+            uses,
+        )[0]
+
+    one = row(txns, {key: 1})
+    assert one.state is State.PARTIAL and one.captured_cents == 25000
+    assert row(txns, {}).state is State.USED
+    credited = row([*txns, Txn("cr", "a", date(2026, 12, 20), 25000, "Edit Credit", "")], {key: 1})
+    assert credited.state is State.USED and credited.captured_cents == 50000

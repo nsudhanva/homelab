@@ -26,6 +26,7 @@ def all_statuses(store: Store, catalog: Catalog, today: date) -> list[OfferStatu
         store.overrides(),
         history_start(txns, today),
         today,
+        store.override_uses(),
     )
 
 

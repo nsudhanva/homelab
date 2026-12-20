@@ -111,6 +111,9 @@ MIGRATIONS = [
         updated_at TEXT NOT NULL
     )
     """,
+    """
+    ALTER TABLE overrides ADD COLUMN uses INTEGER
+    """,
 ]
 
 
@@ -349,17 +352,35 @@ class Store:
             for r in rows
         }
 
+    def override_uses(self) -> dict[tuple[str, str, date], int]:
+        """The number of uses that a partial "used" mark records, for each marked period."""
+        rows = self.conn.execute(
+            "SELECT offer_id, account_id, period_start, uses FROM overrides WHERE uses IS NOT NULL"
+        )
+        return {
+            (r["offer_id"], r["account_id"], date.fromisoformat(r["period_start"])): r["uses"]
+            for r in rows
+        }
+
     def set_override(
-        self, offer_id: str, account_id: str, period_start: date, status: OverrideStatus | None
+        self,
+        offer_id: str,
+        account_id: str,
+        period_start: date,
+        status: OverrideStatus | None,
+        uses: int | None = None,
     ) -> None:
         key = (offer_id, account_id, period_start.isoformat())
         if status is None:
             sql = "DELETE FROM overrides WHERE offer_id = ? AND account_id = ? AND period_start = ?"
             self._write([(sql, key)])
             return
-        self._write(
-            [("INSERT OR REPLACE INTO overrides VALUES (?, ?, ?, ?, ?)", (*key, status, _now()))]
+        sql = (
+            "INSERT OR REPLACE INTO overrides "
+            "(offer_id, account_id, period_start, status, updated_at, uses) "
+            "VALUES (?, ?, ?, ?, ?, ?)"
         )
+        self._write([(sql, (*key, status, _now(), uses))])
 
     def was_sent(self, key: str) -> bool:
         row = self.conn.execute("SELECT 1 FROM notifications WHERE key = ?", (key,)).fetchone()

@@ -301,7 +301,10 @@ def offer_status(
     window: Window,
     evidence: Iterable[Evidence],
     override: OverrideStatus | None = None,
+    marked_uses: int | None = None,
 ) -> OfferStatus:
+    """The state of one offer in one period. A "used" mark with ``marked_uses`` below the uses
+    of the offer records only those uses; posted credits add to it, as other uses."""
     offer = inst.offer
     items = tuple(evidence)
     credits = sum(e.amount_cents for e in items if e.kind is EvidenceKind.CREDIT)
@@ -321,7 +324,11 @@ def offer_status(
     if override is OverrideStatus.IGNORED:
         return status(State.IGNORED, min(credits, offer.value_cents))
     if override is OverrideStatus.USED:
-        return status(State.USED, offer.value_cents)
+        if marked_uses is None or marked_uses >= offer.uses:
+            return status(State.USED, offer.value_cents)
+        captured = min(offer.value_cents, offer.value_cents * marked_uses // offer.uses + credits)
+        state = State.USED if captured >= offer.value_cents - 1 else State.PARTIAL
+        return status(state, captured)
     if credits >= offer.value_cents - 1:
         return status(State.CREDITED, min(credits, offer.value_cents))
     if credits > 0:
@@ -345,6 +352,7 @@ def statuses(
     overrides: Mapping[tuple[str, str, date], OverrideStatus],
     first: date,
     last: date,
+    override_uses: Mapping[tuple[str, str, date], int] | None = None,
 ) -> list[OfferStatus]:
     """Return the status of every offer instance in every window from ``first`` to ``last``."""
     accounts = list(accounts)
@@ -377,7 +385,13 @@ def statuses(
             key = (offer.id, inst.account.id, window.start)
             if offer.valid_to and window.end > offer.valid_to + timedelta(days=1):
                 window = Window(window.start, offer.valid_to + timedelta(days=1))
-            row = offer_status(inst, window, grouped.get(key, ()), overrides.get(key))
+            row = offer_status(
+                inst,
+                window,
+                grouped.get(key, ()),
+                overrides.get(key),
+                (override_uses or {}).get(key),
+            )
             seen = coverage.get(inst.account.id)
             if seen and (seen - max(window.start, offer.valid_from or window.start)).days > 7:
                 row = replace(row, data_from=seen)

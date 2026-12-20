@@ -119,7 +119,7 @@ The fee year is the 12 months between two annual fees. The card header compares 
 
 If a card has `extra_fees`, the card header compares the credits with the annual fee plus the extra fees, and it lists each fee. The catalog has two extra fees:
 
-- Chase Sapphire Reserve: one authorized user card, $195 a year, as the Chase pricing and terms list it. The authorized user card has a different name on it, but it is on the same account and statement, so its purchases are in the same Actual account. The authorized user gets their own Priority Pass, Chase Sapphire Lounge, and Air Canada lounge access. The two cards share the credits of the account: the travel credit, The Edit, StubHub, Peloton, and Lyft give one credit for the account, not one for each card.
+- Chase Sapphire Reserve: one authorized user card, $195 a year, as the Chase pricing and terms list it. The authorized user card has a different name on it, but it is on the same account and statement, so its purchases are in the same Actual account. The authorized user gets their own Priority Pass, Chase Sapphire Lounge, and Air Canada lounge access. The two cards share the statement credits of the account (Chase terms, checked 2026-12-19): the travel credit, The Edit, the 2026 Chase Travel hotel credit, the dining credit, StubHub, Peloton, and the Global Entry credit give one credit for the account, not one for each card. Lyft gives one $10 credit for the account each month, to the person who added the card to the Lyft app first. Apple TV, Apple Music, and IHG Platinum status are for the primary cardmember only. DoorDash limits its promos for each person, and the authorized user can activate DashPass in their own DoorDash account. Chase does not say that this gives a second set of monthly promos, so the catalog counts one set.
 - Robinhood Gold Card: the card has no annual fee, but it needs a Robinhood Gold membership, $50 a year. The membership posts on the card as `Gold Annual Subscription`, so `fee_payee` matches it and sets the fee year. The 3% rewards pay for the membership, but Offers does not count rewards, so this card shows $0 of the fee earned back.
 
 ## Rewards and Totals
@@ -210,6 +210,7 @@ You do not have to do anything. Correct a period only when the transactions cann
 
 - Select the cell of the period in the tracker. Select **I used it** for a use that the transactions cannot show, for example a hotel credit that has not posted yet, or an in-app credit that paid an order in full. Select **I activated it** for an activation.
 - Select **Not interested** to stop an open period from counting.
+- An offer with several equal uses, for example the two $250 credits of The Edit, also has **I used 1 of 2**. The period then counts the share that you used, and the rest stays open with its reminder. A credit that posts later counts as another use.
 - Select the cell again and select **Undo my mark** to remove a correction. The **Undo** button on the confirmation message does the same.
 - The cell changes at once. A small hand icon marks the cells that you corrected. The offer page has the same buttons for each period.
 - The **AI log** lists the AI answers with a low confidence. Select **Wrong? Flip it** to reverse one. Offers keeps each correction in the `user_decisions` table as a test case.

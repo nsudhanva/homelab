@@ -445,13 +445,15 @@ function PanelBody({ cell, row, card, mark, onDone }: Selected & { mark: ReturnT
   const activation = row.kind === "activation";
   const canMark = !cell.override && cell.state !== null && ["unused", "partial", "pending", "to_activate"].includes(cell.state);
   const offerId = cell.offer_id ?? row.offer_id;
-  const send = (status: "used" | "ignored" | null) => {
+  const partial = row.partial_marks && !activation && cell.uses > 1;
+  const send = (status: "used" | "ignored" | null, uses?: number) => {
     if (!cell.period_start) return;
     mark.mutate({
       offer_id: offerId,
       account_id: card.account.id,
       period_start: cell.period_start,
       status,
+      uses,
       kind: row.kind,
       name: row.name,
       label: cell.period_label ?? "",
@@ -485,10 +487,19 @@ function PanelBody({ cell, row, card, mark, onDone }: Selected & { mark: ReturnT
           this card to use the credit.
         </p>
       )}
+      {canMark && partial && (
+        <div className="flex flex-wrap gap-2">
+          {Array.from({ length: cell.uses - 1 }, (_, i) => i + 1).map((n) => (
+            <Button key={n} size="sm" variant="secondary" disabled={mark.isPending} onClick={() => send("used", n)}>
+              <Check className="size-4" /> I used {n} of {cell.uses}
+            </Button>
+          ))}
+        </div>
+      )}
       {canMark && (
         <div className="grid grid-cols-2 gap-2">
           <Button size="sm" disabled={mark.isPending} onClick={() => send("used")}>
-            <Check className="size-4" /> {activation ? "I activated it" : "I used it"}
+            <Check className="size-4" /> {activation ? "I activated it" : partial ? "I used all" : "I used it"}
           </Button>
           <Button size="sm" variant="outline" disabled={mark.isPending} onClick={() => send("ignored")}>
             <SkipForward className="size-4" /> Not interested
